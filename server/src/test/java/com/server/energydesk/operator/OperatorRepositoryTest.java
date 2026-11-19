@@ -23,39 +23,40 @@ class OperatorRepositoryTest {
     @Autowired
     TestEntityManager entityManager;
 
-    private Operator newOperator(String email) {
-        return new Operator(null, "Acme Energy", email, "DE", null, null);
-    }
-
     @Test
     void createsOperator() {
-        Operator saved = this.operatorRepo.saveAndFlush(newOperator("info@acme.com"));
+        Operator testData = OperatorTestData.defaultOperator().build();
+        Operator saved = this.operatorRepo.saveAndFlush(testData);
 
         assertThat(saved.getId()).isNotNull();
         assertThat(saved.getCreatedAt()).isNotNull();
 
         this.entityManager.clear();
 
-        Operator operator = this.operatorRepo.findById(saved.getId()).orElseThrow();
-        assertThat(operator.getCompanyName()).isEqualTo("Acme Energy");
-        assertThat(operator.getEmail()).isEqualTo("info@acme.com");
-        assertThat(operator.getCountry()).isEqualTo("DE");
-        assertThat(operator.getCreatedAt()).isNotNull();
+        Operator found = this.operatorRepo.findById(saved.getId()).orElseThrow();
+        assertThat(found.getCompanyName()).isEqualTo(testData.getCompanyName());
+        assertThat(found.getEmail()).isEqualTo(testData.getEmail());
+        assertThat(found.getCountry()).isEqualTo(testData.getCountry());
+        assertThat(found.getCreatedAt()).isNotNull();
     }
 
     @Test
     void rejectsDuplicateEmail() {
-        this.operatorRepo.saveAndFlush(newOperator("dup@acme.com"));
+        this.operatorRepo.saveAndFlush(OperatorTestData.defaultOperator().email("duplicate@acme.com").build());
 
-        assertThatThrownBy(() -> this.operatorRepo.saveAndFlush(newOperator("dup@acme.com")))
+        assertThatThrownBy(() -> this.operatorRepo.saveAndFlush(OperatorTestData.defaultOperator().email("duplicate@acme.com").build()))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
     void rejectsMissingCompanyName() {
-        Operator invalid = new Operator(null, null, "x@acme.com", "DE", null, null);
+        assertThatThrownBy(() -> this.operatorRepo.saveAndFlush(OperatorTestData.defaultOperator().companyName(null).build()))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
 
-        assertThatThrownBy(() -> this.operatorRepo.saveAndFlush(invalid))
+    @Test
+    void rejectsMissingEmail() {
+        assertThatThrownBy(() -> this.operatorRepo.saveAndFlush(OperatorTestData.defaultOperator().email(null).build()))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 }

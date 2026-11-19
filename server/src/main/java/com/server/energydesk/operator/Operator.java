@@ -2,9 +2,7 @@ package com.server.energydesk.operator;
 
 import com.server.energydesk.network.NetworkPoint;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -13,9 +11,11 @@ import java.util.UUID;
 
 @Entity
 @Table(name="operators")
-@Getter
 @AllArgsConstructor
 @NoArgsConstructor
+@Getter
+@Setter
+@Builder
 public class Operator {
     @Id
     @Column(name="id")
