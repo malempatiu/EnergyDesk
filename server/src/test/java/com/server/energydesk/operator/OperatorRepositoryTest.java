@@ -1,6 +1,8 @@
 package com.server.energydesk.operator;
 
 import com.server.energydesk.TestContainersConfig;
+import com.server.energydesk.operator.entity.Operator;
+import com.server.energydesk.operator.repo.OperatorRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -18,13 +20,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class OperatorRepositoryTest {
 
     @Autowired
-    OperatorRepository operatorRepo;
+    private OperatorRepository operatorRepo;
 
     @Autowired
-    TestEntityManager entityManager;
+    private TestEntityManager entityManager;
 
     @Test
-    void createsOperator() {
+    public void createsOperator() {
         Operator testData = OperatorTestData.defaultOperator().build();
         Operator saved = this.operatorRepo.saveAndFlush(testData);
 
@@ -41,7 +43,7 @@ class OperatorRepositoryTest {
     }
 
     @Test
-    void rejectsDuplicateEmail() {
+    public void rejectsDuplicateEmail() {
         this.operatorRepo.saveAndFlush(OperatorTestData.defaultOperator().email("duplicate@acme.com").build());
 
         assertThatThrownBy(() -> this.operatorRepo.saveAndFlush(OperatorTestData.defaultOperator().email("duplicate@acme.com").build()))
@@ -49,13 +51,13 @@ class OperatorRepositoryTest {
     }
 
     @Test
-    void rejectsMissingCompanyName() {
+    public void rejectsMissingCompanyName() {
         assertThatThrownBy(() -> this.operatorRepo.saveAndFlush(OperatorTestData.defaultOperator().companyName(null).build()))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
-    void rejectsMissingEmail() {
+    public void rejectsMissingEmail() {
         assertThatThrownBy(() -> this.operatorRepo.saveAndFlush(OperatorTestData.defaultOperator().email(null).build()))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
