@@ -2,17 +2,15 @@ package com.server.energydesk.operator.controller;
 
 import com.server.energydesk.operator.dto.OperatorCreateRequestDto;
 import com.server.energydesk.operator.dto.OperatorDto;
+import com.server.energydesk.operator.dto.OperatorsDto;
 import com.server.energydesk.operator.service.OperatorService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping("/api/v1/operators")
 public class OperatorController {
     private final OperatorService operatorService;
 
@@ -20,9 +18,15 @@ public class OperatorController {
         this.operatorService = operatorService;
     }
 
-    @PostMapping(path = "/operators")
+    @PostMapping
     public ResponseEntity<OperatorDto> createOperator(@Valid @RequestBody OperatorCreateRequestDto dto) {
         var operatorDto = this.operatorService.createOperator(dto);
         return new ResponseEntity<>(operatorDto, HttpStatus.CREATED);
+    }
+
+    @GetMapping
+    public ResponseEntity<OperatorsDto> getOperators(@RequestParam("page") Integer page, @RequestParam("size")  Integer size) {
+        var  operatorsDto = this.operatorService.getOperators(page, size);
+        return new ResponseEntity<>(operatorsDto, HttpStatus.OK);
     }
 }
