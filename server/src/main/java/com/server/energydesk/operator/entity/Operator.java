@@ -1,4 +1,4 @@
-package com.server.energydesk.operator;
+package com.server.energydesk.operator.entity;
 
 import com.server.energydesk.network.NetworkPoint;
 import jakarta.persistence.*;

@@ -39,7 +39,7 @@ public class ShipperRepositoryTest {
     }
 
     @Test
-    void rejectsDuplicateEmail() {
+    public void rejectsDuplicateEmail() {
         this.shipperRepo.saveAndFlush(ShipperTestData.defaultShipper().email("duplicate@gasmove.com").build());
 
         assertThatThrownBy(() -> this.shipperRepo.saveAndFlush(ShipperTestData.defaultShipper().email("duplicate@gasmove.com").build()))
@@ -47,13 +47,13 @@ public class ShipperRepositoryTest {
     }
 
     @Test
-    void rejectsMissingCompanyName() {
+    public void rejectsMissingCompanyName() {
         assertThatThrownBy(() -> this.shipperRepo.saveAndFlush(ShipperTestData.defaultShipper().companyName(null).build()))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
-    void rejectsMissingEmail() {
+    public void rejectsMissingEmail() {
         assertThatThrownBy(() -> this.shipperRepo.saveAndFlush(ShipperTestData.defaultShipper().email(null).build()))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }

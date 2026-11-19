@@ -1,6 +1,6 @@
 package com.server.energydesk.network;
 
-import com.server.energydesk.operator.Operator;
+import com.server.energydesk.operator.entity.Operator;
 import jakarta.persistence.*;
 import lombok.*;
 
