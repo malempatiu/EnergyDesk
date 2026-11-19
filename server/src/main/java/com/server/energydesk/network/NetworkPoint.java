@@ -2,8 +2,7 @@ package com.server.energydesk.network;
 
 import com.server.energydesk.operator.Operator;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -12,6 +11,9 @@ import java.util.UUID;
 @Table(name="network_points")
 @NoArgsConstructor
 @AllArgsConstructor
+@Getter
+@Setter
+@Builder
 public class NetworkPoint {
     @Id
     @Column(name="id")
@@ -42,9 +44,5 @@ public class NetworkPoint {
         if (createdAt == null) {
             createdAt = Instant.now();
         }
-    }
-
-    public void assignOperator(Operator operator) {
-        this.operator = operator;
     }
 }

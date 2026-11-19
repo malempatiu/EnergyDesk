@@ -53,6 +53,6 @@ public class Operator {
         }
 
         this.networkPoints.add(networkPoint);
-        networkPoint.assignOperator(this);
+        networkPoint.setOperator(this);
     }
 }
