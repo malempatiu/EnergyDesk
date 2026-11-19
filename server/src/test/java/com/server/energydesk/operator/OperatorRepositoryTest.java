@@ -1,0 +1,62 @@
+package com.server.energydesk.operator;
+
+import com.server.energydesk.TestContainersConfig;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
+import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(TestContainersConfig.class)
+class OperatorRepositoryTest {
+
+    @Autowired
+    OperatorRepository operatorRepo;
+
+    @Autowired
+    TestEntityManager entityManager;
+
+    @Test
+    void createsOperator() {
+        Operator testData = OperatorTestData.defaultOperator().build();
+        Operator saved = this.operatorRepo.saveAndFlush(testData);
+
+        assertThat(saved.getId()).isNotNull();
+        assertThat(saved.getCreatedAt()).isNotNull();
+
+        this.entityManager.clear();
+
+        Operator found = this.operatorRepo.findById(saved.getId()).orElseThrow();
+        assertThat(found.getCompanyName()).isEqualTo(testData.getCompanyName());
+        assertThat(found.getEmail()).isEqualTo(testData.getEmail());
+        assertThat(found.getCountry()).isEqualTo(testData.getCountry());
+        assertThat(found.getCreatedAt()).isNotNull();
+    }
+
+    @Test
+    void rejectsDuplicateEmail() {
+        this.operatorRepo.saveAndFlush(OperatorTestData.defaultOperator().email("duplicate@acme.com").build());
+
+        assertThatThrownBy(() -> this.operatorRepo.saveAndFlush(OperatorTestData.defaultOperator().email("duplicate@acme.com").build()))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void rejectsMissingCompanyName() {
+        assertThatThrownBy(() -> this.operatorRepo.saveAndFlush(OperatorTestData.defaultOperator().companyName(null).build()))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void rejectsMissingEmail() {
+        assertThatThrownBy(() -> this.operatorRepo.saveAndFlush(OperatorTestData.defaultOperator().email(null).build()))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+}
