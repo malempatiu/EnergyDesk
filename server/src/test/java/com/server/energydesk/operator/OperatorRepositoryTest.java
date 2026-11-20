@@ -38,7 +38,7 @@ class OperatorRepositoryTest {
         Operator found = this.operatorRepo.findById(saved.getId()).orElseThrow();
         assertThat(found.getCompanyName()).isEqualTo(testData.getCompanyName());
         assertThat(found.getEmail()).isEqualTo(testData.getEmail());
-        assertThat(found.getCountry()).isEqualTo(testData.getCountry());
+        assertThat(found.getAddress()).isEqualTo(testData.getAddress());
         assertThat(found.getCreatedAt()).isNotNull();
     }
 

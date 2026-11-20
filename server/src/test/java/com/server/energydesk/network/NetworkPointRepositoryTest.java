@@ -41,8 +41,10 @@ public class NetworkPointRepositoryTest {
 
         var foundNetworkPoint = this.networkPointRepository.findById(networkPointId).orElseThrow();
         assertThat(foundNetworkPoint.getCountry()).isEqualTo(testNetworkPoint.getCountry());
-        assertThat(foundNetworkPoint.getType()).isEqualTo(testNetworkPoint.getType());
+        assertThat(foundNetworkPoint.getPointType()).isEqualTo(testNetworkPoint.getPointType());
         assertThat(foundNetworkPoint.getName()).isEqualTo(testNetworkPoint.getName());
+        assertThat(foundNetworkPoint.getFlowUnit()).isEqualTo(testNetworkPoint.getFlowUnit());
+        assertThat(foundNetworkPoint.getTypeOfGas()).isEqualTo(testNetworkPoint.getTypeOfGas());
         assertThat(foundNetworkPoint.getOperator().getId()).isEqualTo(savedOperatorId);
     }
 }

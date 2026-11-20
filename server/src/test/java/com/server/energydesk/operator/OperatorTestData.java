@@ -1,45 +1,32 @@
 package com.server.energydesk.operator;
 
+import com.github.javafaker.Faker;
 import com.server.energydesk.operator.entity.Operator;
 
 import java.util.List;
 import java.util.stream.IntStream;
 
 public class OperatorTestData {
-    private static final String[] companies = {
-                "company1",
-                "company2",
-                "company3",
-                "company4",
-                "company5",
-                "company6",
-                "company7",
-                "company8",
-                "company9",
-                "company10"
-    };
-    private static final String[] countries = {
-            "country1",
-            "country2",
-            "country3",
-            "country4",
-            "country5",
-            "country6",
-            "country7",
-            "country8",
-            "country9",
-            "country10"
-    };
+    private static final Faker faker = new Faker();
+
     public static Operator.OperatorBuilder defaultOperator() {
-        return Operator.builder().companyName("Acme Energy").email("info@acme.com").country("Germany");
+        return Operator
+                .builder()
+                .companyName(faker.company().name())
+                .email(faker.internet().emailAddress())
+                .address(faker.address().fullAddress())
+                .phone(faker.phoneNumber().subscriberNumber(10));
     }
 
     private static Operator getOperator(int id) {
+        String convertedId = String.valueOf(id);
+        String companyName = faker.company().name().concat(convertedId);
         return Operator
                 .builder()
-                .companyName(companies[id])
-                .email("info@"+companies[id]+".com")
-                .country(countries[id])
+                .companyName(companyName)
+                .email(faker.internet().emailAddress(companyName))
+                .address(faker.address().fullAddress())
+                .phone(faker.phoneNumber().subscriberNumber(10).concat(convertedId))
                 .build();
     }
 
