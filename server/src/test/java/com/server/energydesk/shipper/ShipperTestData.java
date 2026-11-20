@@ -1,9 +1,10 @@
 package com.server.energydesk.shipper;
 
 import com.github.javafaker.Faker;
+import com.server.energydesk.FakerSingleton;
 
 public class ShipperTestData {
-    private static final Faker faker = new Faker();
+    private static final Faker faker = FakerSingleton.getFaker();
 
     public static Shipper.ShipperBuilder defaultShipper() {
         return Shipper.builder()

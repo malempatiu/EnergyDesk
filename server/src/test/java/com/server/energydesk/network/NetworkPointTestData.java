@@ -1,9 +1,10 @@
 package com.server.energydesk.network;
 
 import com.github.javafaker.Faker;
+import com.server.energydesk.FakerSingleton;
 
 public class NetworkPointTestData {
-    private static final Faker faker = new Faker();
+    private static final Faker faker = FakerSingleton.getFaker();
 
     public static NetworkPoint.NetworkPointBuilder defaultNetworkPoint() {
         return NetworkPoint
