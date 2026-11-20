@@ -26,7 +26,8 @@ public class OperatorServiceImpl implements OperatorService {
         var operator = Operator
                 .builder()
                 .companyName(operatorCreateRequestDto.companyName())
-                .country(operatorCreateRequestDto.country())
+                .address(operatorCreateRequestDto.address())
+                .phone(operatorCreateRequestDto.phone())
                 .email(operatorCreateRequestDto.email())
                 .build();
         var result = this.operatorRepo.save(operator);
@@ -34,7 +35,8 @@ public class OperatorServiceImpl implements OperatorService {
                 result.getId(),
                 result.getCompanyName(),
                 result.getEmail(),
-                result.getCountry(),
+                result.getAddress(),
+                result.getPhone(),
                 result.getCreatedAt()
         );
     }
@@ -48,7 +50,8 @@ public class OperatorServiceImpl implements OperatorService {
                     operator.getId(),
                     operator.getCompanyName(),
                     operator.getEmail(),
-                    operator.getCountry(),
+                    operator.getAddress(),
+                    operator.getPhone(),
                     operator.getCreatedAt()
             );
         }).toList();

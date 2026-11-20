@@ -34,7 +34,8 @@ public class ShipperRepositoryTest {
         var found = this.shipperRepo.findById(saved.getId()).orElseThrow();
         assertThat(found.getCompanyName()).isEqualTo(testShipper.getCompanyName());
         assertThat(found.getEmail()).isEqualTo(testShipper.getEmail());
-        assertThat(found.getCountry()).isEqualTo(testShipper.getCountry());
+        assertThat(found.getAddress()).isEqualTo(testShipper.getAddress());
+        assertThat(found.getPhone()).isEqualTo(testShipper.getPhone());
         assertThat(found.getCreatedAt()).isNotNull();
     }
 

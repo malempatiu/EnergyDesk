@@ -25,9 +25,15 @@ public class NetworkPoint {
     @Column(name="country", nullable = false)
     private String country;
 
+    @Column(name="flow_unit", nullable = false)
+    private String flowUnit;
+
+    @Column(name="type_of_gas", nullable = false)
+    private String typeOfGas;
+
     @Enumerated(EnumType.STRING)
-    @Column(name="type", nullable = false)
-    private NetworkPointType type;
+    @Column(name="point_type", nullable = false)
+    private NetworkPointType pointType;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name="operator_id", nullable = false)

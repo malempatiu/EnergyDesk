@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -26,6 +27,9 @@ class OperatorControllerIntegrationTest {
 
     @Autowired
     private OperatorRepository operatorRepository;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @BeforeEach
     void cleanDatabase() {
@@ -59,13 +63,7 @@ class OperatorControllerIntegrationTest {
             var response = mvc.post()
                     .uri("/api/v1/operators")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""
-                    {
-                          "companyName": "Leipzig Grid Ops",
-                          "email": "ops",
-                          "country": "DE"
-                        }
-                    """);
+                    .content(objectMapper.writeValueAsString(OperatorTestData.defaultOperator().email(null).build()));
 
             assertThat(response)
                     .hasStatus(HttpStatus.BAD_REQUEST)
@@ -77,52 +75,42 @@ class OperatorControllerIntegrationTest {
 
         @Test
         public void shouldCreateOperatorAndPersistInDatabase() {
+            var operator = OperatorTestData.defaultOperator().build();
             var response = mvc.post()
                     .uri("/api/v1/operators")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""
-                        {
-                          "companyName": "Leipzig Grid Ops",
-                          "email": "ops@leipzig-grid.example",
-                          "country": "DE"
-                        }
-                        """);
+                    .content(objectMapper.writeValueAsString(operator));
 
             assertThat(response)
                     .hasStatus(HttpStatus.CREATED)
                     .bodyJson()
                     .satisfies(json -> {
                         json.assertThat().extractingPath("$.id").isNotNull();
-                        json.assertThat().extractingPath("$.companyName").isEqualTo("Leipzig Grid Ops");
-                        json.assertThat().extractingPath("$.email").isEqualTo("ops@leipzig-grid.example");
-                        json.assertThat().extractingPath("$.country").isEqualTo("DE");
+                        json.assertThat().extractingPath("$.companyName").isEqualTo(operator.getCompanyName());
+                        json.assertThat().extractingPath("$.email").isEqualTo(operator.getEmail());
+                        json.assertThat().extractingPath("$.address").isEqualTo(operator.getAddress());
+                        json.assertThat().extractingPath("$.phone").isEqualTo(operator.getPhone());
                         json.assertThat().extractingPath("$.createdAt").isNotNull();
                     });
 
-            assertThat(operatorRepository.findByEmail("ops@leipzig-grid.example")).isPresent();
+            assertThat(operatorRepository.findByEmail(operator.getEmail())).isPresent();
         }
 
         @Test
         public void shouldReturnConflictWhenEmailAlreadyExists() {
-            String payload = """
-                {
-                  "companyName": "Leipzig Grid Ops",
-                  "email": "ops@leipzig-grid.example",
-                  "country": "DE"
-                }
-                """;
+            var operator = OperatorTestData.defaultOperator().build();
 
             mvc.post()
                     .uri("/api/v1/operators")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content(payload)
+                    .content(objectMapper.writeValueAsString(operator))
                     .assertThat()
                     .hasStatus(HttpStatus.CREATED);
 
             var duplicate = mvc.post()
                     .uri("/api/v1/operators")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content(payload);
+                    .content(objectMapper.writeValueAsString(operator));
 
             assertThat(duplicate)
                     .hasStatus(HttpStatus.CONFLICT)

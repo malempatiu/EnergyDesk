@@ -24,11 +24,14 @@ public class Operator {
     @Column(name="company_name", nullable = false)
     private String companyName;
 
-    @Column(name="e-mail", nullable = false, unique = true)
+    @Column(name="email", nullable = false, unique = true)
     private String email;
 
-    @Column(name="country", nullable = false)
-    private String country;
+    @Column(name="address", nullable = false)
+    private String address;
+
+    @Column(name="phone", nullable = false)
+    private String phone;
 
     @Column(name="created_at", nullable = false, updatable = false)
     private Instant createdAt;
