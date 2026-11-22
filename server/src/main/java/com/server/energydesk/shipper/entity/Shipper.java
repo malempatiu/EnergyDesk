@@ -1,4 +1,4 @@
-package com.server.energydesk.shipper;
+package com.server.energydesk.shipper.entity;
 
 import jakarta.persistence.*;
 import lombok.*;

@@ -1,6 +1,7 @@
 package com.server.energydesk.shipper;
 
 import com.server.energydesk.TestContainersConfig;
+import com.server.energydesk.shipper.repo.ShipperRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;

@@ -2,6 +2,7 @@ package com.server.energydesk.shipper;
 
 import com.github.javafaker.Faker;
 import com.server.energydesk.FakerSingleton;
+import com.server.energydesk.shipper.entity.Shipper;
 
 public class ShipperTestData {
     private static final Faker faker = FakerSingleton.getFaker();
