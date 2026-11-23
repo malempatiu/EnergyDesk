@@ -2,6 +2,7 @@ package com.server.energydesk.common.exception;
 
 import com.server.energydesk.common.exception.dto.ErrorDto;
 import jakarta.persistence.EntityExistsException;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -32,6 +33,13 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(
                 new ErrorDto(ex.getMessage(), HttpStatus.CONFLICT.value()
                 ), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler
+    public ResponseEntity<ErrorDto> handleEntityNotFoundException(EntityNotFoundException ex) {
+        return new ResponseEntity<>(
+                new ErrorDto(ex.getMessage(), HttpStatus.NOT_FOUND.value()
+                ), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

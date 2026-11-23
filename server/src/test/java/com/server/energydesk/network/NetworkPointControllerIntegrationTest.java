@@ -1,0 +1,108 @@
+package com.server.energydesk.network;
+
+import com.server.energydesk.TestContainersConfig;
+import com.server.energydesk.network.repo.NetworkPointRepository;
+import com.server.energydesk.operator.OperatorTestData;
+import com.server.energydesk.operator.repo.OperatorRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(TestContainersConfig.class)
+public class NetworkPointControllerIntegrationTest {
+    @Autowired
+    private MockMvcTester mvc;
+
+    @Autowired
+    private OperatorRepository operatorRepository;
+
+    @Autowired
+    private NetworkPointRepository networkPointRepository;
+
+    @Autowired
+    private JsonMapper jsonMapper;
+
+    @BeforeEach
+    void cleanDatabase() {
+        this.operatorRepository.deleteAll();
+        this.networkPointRepository.deleteAll();
+    }
+
+    @Nested
+    @DisplayName("Create NetworkPoints")
+    class CreateOperators {
+        @Test
+        public void shouldReturnValidationErrorDtoWhenInputIsInvalid() {
+            var response = mvc.post()
+                    .uri("/api/v1/operators/"+ UUID.randomUUID() +"/network-points")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""
+                    {
+                      "name": ""
+                    }
+                    """);
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.BAD_REQUEST)
+                    .bodyJson()
+                    .extractingPath("$.status").isEqualTo(400);
+
+            assertThat(networkPointRepository.count()).isZero();
+        }
+
+        @Test
+        public void shouldReturnValidationErrorDtoWhenPointTypeIsInvalid() {
+            var response = mvc.post()
+                    .uri("/api/v1/operators/"+ UUID.randomUUID() +"/network-points")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(jsonMapper.writeValueAsString(NetworkPointTestData.defaultNetworkPoint().pointType(null).build()));
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.BAD_REQUEST)
+                    .bodyJson()
+                    .extractingPath("$.status").isEqualTo(400);
+
+            assertThat(networkPointRepository.count()).isZero();
+        }
+
+        @Test
+        public void shouldCreateNetworkPointAndPersistInDatabase() {
+            var operator = operatorRepository.saveAndFlush(OperatorTestData.defaultOperator().build());
+            var networkPoint = NetworkPointTestData.defaultNetworkPoint().operator(operator).build();
+            var response = mvc.post()
+                    .uri("/api/v1/operators/" + operator.getId()+"/network-points")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(jsonMapper.writeValueAsString(networkPoint));
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.CREATED)
+                    .bodyJson()
+                    .satisfies(json -> {
+                        json.assertThat().extractingPath("$.id").isNotNull();
+                        json.assertThat().extractingPath("$.name").isEqualTo(networkPoint.getName());
+                        json.assertThat().extractingPath("$.country").isEqualTo(networkPoint.getCountry());
+                        json.assertThat().extractingPath("$.typeOfGas").isEqualTo(networkPoint.getTypeOfGas());
+                        json.assertThat().extractingPath("$.pointType").isEqualTo(networkPoint.getPointType().toString());
+                        json.assertThat().extractingPath("$.flowUnit").isEqualTo(networkPoint.getFlowUnit());
+                        json.assertThat().extractingPath("$.createdAt").isNotNull();
+                    });
+
+            assertThat(networkPointRepository.count()).isEqualTo(1);
+        }
+    }
+}
