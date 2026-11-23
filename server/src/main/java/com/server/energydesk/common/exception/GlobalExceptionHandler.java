@@ -1,6 +1,6 @@
-package com.server.energydesk.exception;
+package com.server.energydesk.common.exception;
 
-import com.server.energydesk.exception.dto.ErrorDto;
+import com.server.energydesk.common.exception.dto.ErrorDto;
 import jakarta.persistence.EntityExistsException;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;

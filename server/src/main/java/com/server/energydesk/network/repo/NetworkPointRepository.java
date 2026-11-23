@@ -1,5 +1,6 @@
-package com.server.energydesk.network;
+package com.server.energydesk.network.repo;
 
+import com.server.energydesk.network.entity.NetworkPoint;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
