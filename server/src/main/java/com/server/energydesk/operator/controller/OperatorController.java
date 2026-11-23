@@ -10,7 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/operators")
+@RequestMapping("/api/{version}/operators")
 public class OperatorController {
     private final OperatorService operatorService;
 
@@ -18,13 +18,13 @@ public class OperatorController {
         this.operatorService = operatorService;
     }
 
-    @PostMapping
+    @PostMapping(version = "v1")
     public ResponseEntity<OperatorDto> createOperator(@Valid @RequestBody OperatorCreateRequestDto dto) {
         var operatorDto = this.operatorService.createOperator(dto);
         return new ResponseEntity<>(operatorDto, HttpStatus.CREATED);
     }
 
-    @GetMapping
+    @GetMapping(version = "v1")
     public ResponseEntity<OperatorsDto> getOperators(@RequestParam("page") Integer page, @RequestParam("size")  Integer size) {
         var  operatorsDto = this.operatorService.getOperators(page, size);
         return new ResponseEntity<>(operatorsDto, HttpStatus.OK);
