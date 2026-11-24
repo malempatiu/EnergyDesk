@@ -31,38 +31,12 @@ public class OperatorServiceImpl implements OperatorService {
                 .email(operatorCreateRequestDto.email())
                 .build();
         var result = this.operatorRepo.save(operator);
-        return new OperatorDto(
-                result.getId(),
-                result.getCompanyName(),
-                result.getEmail(),
-                result.getAddress(),
-                result.getPhone(),
-                result.getCreatedAt()
-        );
+        return OperatorDto.from(result);
     }
 
     @Override
     public OperatorsDto getOperators(Integer page, Integer size) {
         var result = this.operatorRepo.findAll(PageRequest.of(page, size));
-
-        var operators = result.stream().map(operator -> {
-            return new OperatorDto(
-                    operator.getId(),
-                    operator.getCompanyName(),
-                    operator.getEmail(),
-                    operator.getAddress(),
-                    operator.getPhone(),
-                    operator.getCreatedAt()
-            );
-        }).toList();
-
-        return new OperatorsDto(
-                operators,
-                result.getTotalElements(),
-                result.getTotalPages(),
-                result.getNumber(),
-                result.isLast(),
-                result.isFirst()
-        );
+        return OperatorsDto.from(result);
     }
 }

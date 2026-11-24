@@ -2,11 +2,13 @@ package com.server.energydesk.network.service.impl;
 
 import com.server.energydesk.network.dto.NetworkPointCreateRequestDto;
 import com.server.energydesk.network.dto.NetworkPointDto;
+import com.server.energydesk.network.dto.NetworkPointsDto;
 import com.server.energydesk.network.entity.NetworkPoint;
 import com.server.energydesk.network.repo.NetworkPointRepository;
 import com.server.energydesk.network.service.NetworkPointService;
 import com.server.energydesk.operator.repo.OperatorRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -35,5 +37,11 @@ public class NetworkPointServiceImpl implements NetworkPointService {
                 .build();
         var result = this.networkPointRepo.save(networkPoint);
         return NetworkPointDto.from(result);
+    }
+
+    @Override
+    public NetworkPointsDto getNetworkPoints(Integer size, Integer page) {
+        var result = this.networkPointRepo.findAllWithOperator(PageRequest.of(page, size));
+        return NetworkPointsDto.from(result);
     }
 }

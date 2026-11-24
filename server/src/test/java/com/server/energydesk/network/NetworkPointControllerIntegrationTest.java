@@ -45,7 +45,7 @@ public class NetworkPointControllerIntegrationTest {
 
     @Nested
     @DisplayName("Create NetworkPoints")
-    class CreateOperators {
+    class CreateNetworkPoints {
         @Test
         public void shouldReturnValidationErrorDtoWhenInputIsInvalid() {
             var response = mvc.post()
@@ -103,6 +103,34 @@ public class NetworkPointControllerIntegrationTest {
                     });
 
             assertThat(networkPointRepository.count()).isEqualTo(1);
+        }
+    }
+
+    @Nested
+    @DisplayName("Get NetworkPoints")
+    class GetNetworkPoints {
+        @Test
+        public void shouldReturnNetworkPointsWithOperator() {
+            var operator =  operatorRepository.saveAndFlush(OperatorTestData.defaultOperator().build());
+            var networkPoints = NetworkPointTestData.defaultNetworkPoints().stream().peek(point -> point.setOperator(operator)).toList();
+            networkPointRepository.saveAll(networkPoints);
+            assertThat(networkPointRepository.count()).isEqualTo(networkPoints.size());
+
+            mvc.get().uri("/api/v1/network-points")
+                    .queryParam("page", "0")
+                    .queryParam("size", "2")
+                    .assertThat()
+                    .hasStatus(HttpStatus.OK)
+                    .bodyJson()
+                    .satisfies(jsonContent -> {
+                        jsonContent.assertThat().extractingPath("$.networkPoints.length()").isEqualTo(2);
+                        jsonContent.assertThat().extractingPath("$.networkPoints[0].operator.id").isEqualTo(operator.getId().toString());
+                        jsonContent.assertThat().extractingPath("$.totalNetworkPoints").isEqualTo(networkPoints.size());
+                        jsonContent.assertThat().extractingPath("$.totalPages").isEqualTo(5);
+                        jsonContent.assertThat().extractingPath("$.currentPage").isEqualTo(0);
+                        jsonContent.assertThat().extractingPath("$.isLastPage").isEqualTo(false);
+                        jsonContent.assertThat().extractingPath("$.isFirstPage").isEqualTo(true);
+                    });
         }
     }
 }
