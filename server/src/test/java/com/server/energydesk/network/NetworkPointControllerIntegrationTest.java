@@ -132,5 +132,29 @@ public class NetworkPointControllerIntegrationTest {
                         jsonContent.assertThat().extractingPath("$.isFirstPage").isEqualTo(true);
                     });
         }
+
+        @Test
+        public void shouldReturnOperatorNetworkPoints() {
+            var operator =  operatorRepository.saveAndFlush(OperatorTestData.defaultOperator().build());
+            var networkPoints = NetworkPointTestData.defaultNetworkPoints().stream().peek(point -> point.setOperator(operator)).toList();
+            networkPointRepository.saveAll(networkPoints);
+            assertThat(networkPointRepository.count()).isEqualTo(networkPoints.size());
+
+            mvc.get().uri("/api/v1/operators/" + operator.getId()+"/network-points")
+                    .queryParam("page", "0")
+                    .queryParam("size", "2")
+                    .assertThat()
+                    .hasStatus(HttpStatus.OK)
+                    .bodyJson()
+                    .satisfies(jsonContent -> {
+                        jsonContent.assertThat().extractingPath("$.operator.id").isEqualTo(operator.getId().toString());
+                        jsonContent.assertThat().extractingPath("$.data.networkPoints.length()").isEqualTo(2);
+                        jsonContent.assertThat().extractingPath("$.data.totalNetworkPoints").isEqualTo(networkPoints.size());
+                        jsonContent.assertThat().extractingPath("$.data.totalPages").isEqualTo(5);
+                        jsonContent.assertThat().extractingPath("$.data.currentPage").isEqualTo(0);
+                        jsonContent.assertThat().extractingPath("$.data.isLastPage").isEqualTo(false);
+                        jsonContent.assertThat().extractingPath("$.data.isFirstPage").isEqualTo(true);
+                    });
+        }
     }
 }

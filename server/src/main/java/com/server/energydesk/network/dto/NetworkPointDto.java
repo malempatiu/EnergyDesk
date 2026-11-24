@@ -27,28 +27,7 @@ public record NetworkPointDto(
                 networkPoint.getTypeOfGas(),
                 networkPoint.getFlowUnit(),
                 networkPoint.getCreatedAt(),
-                null
-        );
-    }
-
-    public static NetworkPointDto fromPage(NetworkPoint networkPoint) {
-        var operator =networkPoint.getOperator();
-        return new NetworkPointDto(
-                networkPoint.getId(),
-                networkPoint.getName(),
-                networkPoint.getCountry(),
-                networkPoint.getPointType(),
-                networkPoint.getTypeOfGas(),
-                networkPoint.getFlowUnit(),
-                networkPoint.getCreatedAt(),
-                Optional.of(new OperatorDto(
-                        operator.getId(),
-                        operator.getCompanyName(),
-                        operator.getEmail(),
-                        operator.getAddress(),
-                        operator.getPhone(),
-                        operator.getCreatedAt()
-                ))
+                Optional.of(OperatorDto.from(networkPoint.getOperator()))
         );
     }
 }

@@ -15,7 +15,7 @@ public record NetworkPointsDto(
 ) {
     public static NetworkPointsDto from(Page<NetworkPoint> page) {
         return new  NetworkPointsDto(
-                page.stream().map(NetworkPointDto::fromPage).toList(),
+                page.stream().map(NetworkPointDto::from).toList(),
                 page.getTotalElements(),
                 page.getTotalPages(),
                 page.getNumber(),

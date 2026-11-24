@@ -17,4 +17,6 @@ public interface NetworkPointRepository extends JpaRepository<NetworkPoint, UUID
     @Query("SELECT np FROM NetworkPoint np")
     @NonNull
     Page<NetworkPoint> findAllWithOperator(@NonNull Pageable pageable);
+
+    Page<NetworkPoint> findAllByOperatorId(@NonNull Pageable pageable, UUID operatorId);
 }
