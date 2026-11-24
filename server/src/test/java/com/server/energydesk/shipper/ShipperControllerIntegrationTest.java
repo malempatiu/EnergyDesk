@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -29,7 +29,7 @@ class ShipperControllerIntegrationTest {
     private ShipperRepository shipperRepository;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @BeforeEach
     void cleanDatabase() {
@@ -63,7 +63,7 @@ class ShipperControllerIntegrationTest {
             var response = mvc.post()
                     .uri("/api/v1/shippers")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(ShipperTestData.defaultShipper().email(null).build()));
+                    .content(jsonMapper.writeValueAsString(ShipperTestData.defaultShipper().email(null).build()));
 
             assertThat(response)
                     .hasStatus(HttpStatus.BAD_REQUEST)
@@ -79,7 +79,7 @@ class ShipperControllerIntegrationTest {
             var response = mvc.post()
                     .uri("/api/v1/shippers")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(shipper));
+                    .content(jsonMapper.writeValueAsString(shipper));
 
             assertThat(response)
                     .hasStatus(HttpStatus.CREATED)
@@ -103,14 +103,14 @@ class ShipperControllerIntegrationTest {
             mvc.post()
                     .uri("/api/v1/shippers")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(shipper))
+                    .content(jsonMapper.writeValueAsString(shipper))
                     .assertThat()
                     .hasStatus(HttpStatus.CREATED);
 
             var duplicate = mvc.post()
                     .uri("/api/v1/shippers")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(shipper));
+                    .content(jsonMapper.writeValueAsString(shipper));
 
             assertThat(duplicate)
                     .hasStatus(HttpStatus.CONFLICT)

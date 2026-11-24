@@ -1,6 +1,7 @@
 package com.server.energydesk.network;
 
 import com.server.energydesk.TestContainersConfig;
+import com.server.energydesk.network.repo.NetworkPointRepository;
 import com.server.energydesk.operator.repo.OperatorRepository;
 import com.server.energydesk.operator.OperatorTestData;
 import org.junit.jupiter.api.Test;
@@ -28,14 +29,13 @@ public class NetworkPointRepositoryTest {
     @Test
     public void createNetworkPoint() {
         var testOperator = OperatorTestData.defaultOperator().build();
-        var testNetworkPoint = NetworkPointTestData.defaultNetworkPoint().build();
-        testOperator.add(testNetworkPoint);
-
         var savedOperator = this.operatorRepository.saveAndFlush(testOperator);
+        var savedOperatorId = savedOperator.getId();
         assertThat(savedOperator).isNotNull();
 
-        var savedOperatorId = savedOperator.getId();
-        var networkPointId = savedOperator.getNetworkPoints().getFirst().getId();
+        var testNetworkPoint = NetworkPointTestData.defaultNetworkPoint().operator(savedOperator).build();
+        var savedNetworkPoint = this.networkPointRepository.saveAndFlush(testNetworkPoint);
+        var networkPointId = savedNetworkPoint.getId();
 
         this.testEntityManager.clear();
 
