@@ -5,6 +5,7 @@ import com.server.energydesk.FakerSingleton;
 import com.server.energydesk.auction.entity.Auction;
 import com.server.energydesk.auction.entity.AuctionStatus;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 public class AuctionTestData {
@@ -15,11 +16,11 @@ public class AuctionTestData {
                 .builder()
                 .title(faker.company().name())
                 .auctionStatus(AuctionStatus.DRAFT)
-                .availableCapacity(500.0)
+                .availableCapacity(new BigDecimal("500.125"))
                 .capacityStartTime(Instant.now().plusSeconds(8640))
                 .capacityEndTime(Instant.now().plusSeconds(17280))
                 .openingTime(Instant.now())
                 .closingTime(Instant.now().plusSeconds(360))
-                .minimumBidPrice(1.0);
+                .minimumBidPrice(new BigDecimal("2.5675"));
     }
 }
