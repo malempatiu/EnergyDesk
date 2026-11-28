@@ -1,7 +1,7 @@
 package com.server.energydesk.auction;
 
 import com.server.energydesk.TestContainersConfig;
-import com.server.energydesk.auction.entity.Auction;
+import com.server.energydesk.auction.entity.AuctionStatus;
 import com.server.energydesk.auction.repo.AuctionRepository;
 import com.server.energydesk.network.NetworkPointTestData;
 import com.server.energydesk.network.repo.NetworkPointRepository;
@@ -14,7 +14,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 
-import java.util.UUID;
+import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -33,6 +33,54 @@ public class AuctionRepositoryTest {
 
     @Autowired
     private TestEntityManager testEntityManager;
+
+    @Test
+    public void existsOverlappingAuction() {
+        var testOperator = OperatorTestData.defaultOperator().build();
+        var savedOperator = this.operatorRepository.saveAndFlush(testOperator);
+        assertThat(savedOperator).isNotNull();
+
+        var testNetworkPoint = NetworkPointTestData.defaultNetworkPoint().operator(savedOperator).build();
+        var savedNetworkPoint = this.networkPointRepository.saveAndFlush(testNetworkPoint);
+
+        var testAuction = AuctionTestData.defaultAuction().auctionStatus(AuctionStatus.SCHEDULED).networkPoint(savedNetworkPoint).build();
+        this.auctionRepository.saveAndFlush(testAuction);
+
+        this.testEntityManager.clear();
+
+        var result = this.auctionRepository.existsOverlappingAuction(
+                savedNetworkPoint.getId(),
+                Instant.now().plusSeconds(86100),
+                Instant.now().plusSeconds(86900),
+                AuctionStatus.DRAFT
+        );
+
+        assertThat(result).isTrue();
+    }
+
+    @Test
+    public void doesNotExistsOverlappingAuction() {
+        var testOperator = OperatorTestData.defaultOperator().build();
+        var savedOperator = this.operatorRepository.saveAndFlush(testOperator);
+        assertThat(savedOperator).isNotNull();
+
+        var testNetworkPoint = NetworkPointTestData.defaultNetworkPoint().operator(savedOperator).build();
+        var savedNetworkPoint = this.networkPointRepository.saveAndFlush(testNetworkPoint);
+
+        var testAuction = AuctionTestData.defaultAuction().auctionStatus(AuctionStatus.SCHEDULED).networkPoint(savedNetworkPoint).build();
+        this.auctionRepository.saveAndFlush(testAuction);
+
+        this.testEntityManager.clear();
+
+        var result = this.auctionRepository.existsOverlappingAuction(
+                savedNetworkPoint.getId(),
+                Instant.now().plusSeconds(86100),
+                Instant.now().plusSeconds(86399),
+                AuctionStatus.DRAFT
+        );
+
+        assertThat(result).isFalse();
+    }
 
     @Test
     public void createAuction() {

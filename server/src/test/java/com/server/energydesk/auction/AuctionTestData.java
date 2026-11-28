@@ -17,10 +17,10 @@ public class AuctionTestData {
                 .title(faker.company().name())
                 .auctionStatus(AuctionStatus.DRAFT)
                 .availableCapacity(new BigDecimal("500.125"))
-                .capacityStartTime(Instant.now().plusSeconds(8640))
-                .capacityEndTime(Instant.now().plusSeconds(17280))
+                .minimumBidPrice(new BigDecimal("2.5675"))
                 .openingTime(Instant.now())
                 .closingTime(Instant.now().plusSeconds(360))
-                .minimumBidPrice(new BigDecimal("2.5675"));
+                .capacityStartTime(Instant.now().plusSeconds(86400))
+                .capacityEndTime(Instant.now().plusSeconds(172800));
     }
 }

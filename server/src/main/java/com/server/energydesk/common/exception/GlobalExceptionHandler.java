@@ -22,8 +22,6 @@ public class GlobalExceptionHandler {
                 .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .orElse("Validation Failed.");
 
-        System.out.println("Validation Exception: " + errorMessage);
-
         ErrorDto errorDto = new ErrorDto(errorMessage, HttpStatus.BAD_REQUEST.value());
         return new ResponseEntity<>(errorDto, HttpStatus.BAD_REQUEST);
     }
@@ -42,12 +40,21 @@ public class GlobalExceptionHandler {
                 ), HttpStatus.NOT_FOUND);
     }
 
-    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ExceptionHandler
     public ResponseEntity<ErrorDto> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
         ErrorDto errorDto = new ErrorDto(
                 "Request could not be completed because one or more data constraints were not satisfied.",
                 HttpStatus.CONFLICT.value()
         );
         return new ResponseEntity<>(errorDto, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler
+    public ResponseEntity<ErrorDto> handleIllegalStateException(IllegalStateException ex) {
+        ErrorDto errorDto = new ErrorDto(
+                ex.getMessage(),
+                HttpStatus.BAD_REQUEST.value()
+        );
+        return new ResponseEntity<>(errorDto, HttpStatus.BAD_REQUEST);
     }
 }
