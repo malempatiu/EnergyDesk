@@ -31,38 +31,12 @@ public class ShipperServiceImpl implements ShipperService {
                 .email(shipperCreateRequestDto.email())
                 .build();
         var result = this.shipperRepo.save(shipper);
-        return new ShipperDto(
-                result.getId(),
-                result.getCompanyName(),
-                result.getEmail(),
-                result.getAddress(),
-                result.getPhone(),
-                result.getCreatedAt()
-        );
+        return ShipperDto.from(result);
     }
 
     @Override
     public ShippersDto getShippers(Integer page, Integer size) {
         var result = this.shipperRepo.findAll(PageRequest.of(page, size));
-
-        var shippers = result.stream().map(shipper -> {
-            return new ShipperDto(
-                    shipper.getId(),
-                    shipper.getCompanyName(),
-                    shipper.getEmail(),
-                    shipper.getAddress(),
-                    shipper.getPhone(),
-                    shipper.getCreatedAt()
-            );
-        }).toList();
-
-        return new ShippersDto(
-                shippers,
-                result.getTotalElements(),
-                result.getTotalPages(),
-                result.getNumber(),
-                result.isLast(),
-                result.isFirst()
-        );
+        return ShippersDto.from(result);
     }
 }

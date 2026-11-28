@@ -26,7 +26,10 @@ public class ShipperController {
 
     @GetMapping(version = "v1")
     public ResponseEntity<ShippersDto> getShippers(@RequestParam("page") Integer page, @RequestParam("size")  Integer size) {
-        var  shippersDto = this.shipperService.getShippers(page, size);
+        var  shippersDto = this.shipperService.getShippers(
+                page == null || page < 0 ? 0 : page,
+                size == null || size < 0 ? 2 : size
+        );
         return new ResponseEntity<>(shippersDto, HttpStatus.OK);
     }
 }

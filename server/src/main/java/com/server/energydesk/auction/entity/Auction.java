@@ -4,6 +4,7 @@ import com.server.energydesk.network.entity.NetworkPoint;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -22,11 +23,11 @@ public class Auction {
     @Column(name = "title", nullable = false)
     private String title;
 
-    @Column(name = "available_capacity", nullable = false)
-    private Double availableCapacity;
+    @Column(name = "available_capacity", nullable = false, precision = 15, scale = 3)
+    private BigDecimal availableCapacity;
 
-    @Column(name = "minimum_bid_price", nullable = false)
-    private Double minimumBidPrice;
+    @Column(name = "minimum_bid_price", nullable = false, precision = 15, scale = 4)
+    private BigDecimal minimumBidPrice;
 
     @Column(name = "opening_time", nullable = false)
     private Instant openingTime;

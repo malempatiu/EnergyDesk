@@ -26,7 +26,10 @@ public class OperatorController {
 
     @GetMapping(version = "v1")
     public ResponseEntity<OperatorsDto> getOperators(@RequestParam("page") Integer page, @RequestParam("size")  Integer size) {
-        var  operatorsDto = this.operatorService.getOperators(page, size);
+        var  operatorsDto = this.operatorService.getOperators(
+                page == null || page < 0 ? 0 : page,
+                size == null || size < 0 ? 2 : size
+        );
         return new ResponseEntity<>(operatorsDto, HttpStatus.OK);
     }
 }

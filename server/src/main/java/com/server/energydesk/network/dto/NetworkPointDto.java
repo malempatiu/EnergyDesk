@@ -5,7 +5,6 @@ import com.server.energydesk.network.entity.NetworkPointType;
 import com.server.energydesk.operator.dto.OperatorDto;
 
 import java.time.Instant;
-import java.util.Optional;
 import java.util.UUID;
 
 public record NetworkPointDto(
@@ -16,7 +15,7 @@ public record NetworkPointDto(
         String typeOfGas,
         String flowUnit,
         Instant createdAt,
-        Optional<OperatorDto> operator
+        OperatorDto operator
 ) {
     public static NetworkPointDto from(NetworkPoint networkPoint) {
         return new NetworkPointDto(
@@ -27,7 +26,7 @@ public record NetworkPointDto(
                 networkPoint.getTypeOfGas(),
                 networkPoint.getFlowUnit(),
                 networkPoint.getCreatedAt(),
-                Optional.of(OperatorDto.from(networkPoint.getOperator()))
+                OperatorDto.from(networkPoint.getOperator())
         );
     }
 }
