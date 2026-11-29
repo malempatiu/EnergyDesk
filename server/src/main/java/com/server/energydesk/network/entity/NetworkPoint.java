@@ -1,10 +1,12 @@
 package com.server.energydesk.network.entity;
 
+import com.server.energydesk.auction.entity.Auction;
 import com.server.energydesk.operator.entity.Operator;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -41,6 +43,9 @@ public class NetworkPoint {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+    @OneToMany(mappedBy = "networkPoint", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Auction> auctions;
 
     @PrePersist
     void prePersist() {

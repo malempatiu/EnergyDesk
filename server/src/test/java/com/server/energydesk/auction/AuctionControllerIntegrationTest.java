@@ -71,7 +71,7 @@ public class AuctionControllerIntegrationTest {
     class CreateAuctions {
         @Test
         public void shouldReturnValidationError() {
-            var response = AuctionControllerIntegrationTest.this.mvc
+            var response = mvc
                     .post()
                     .uri("/api/v1/auctions")
                     .contentType(MediaType.APPLICATION_JSON)
@@ -103,7 +103,7 @@ public class AuctionControllerIntegrationTest {
         @Test
         public void shouldReturnNotFoundWhenNetworkPointDoesNotExist() {
             var unknownNetworkPointId = UUID.randomUUID();
-            var response = AuctionControllerIntegrationTest.this.mvc.post()
+            var response = mvc.post()
                     .uri("/api/v1/auctions")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(jsonMapper.writeValueAsString(createRequest(unknownNetworkPointId)));
@@ -132,7 +132,7 @@ public class AuctionControllerIntegrationTest {
                             .build()
             );
 
-            var response = AuctionControllerIntegrationTest.this.mvc.post()
+            var response = mvc.post()
                     .uri("/api/v1/auctions")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(jsonMapper.writeValueAsString(request));
@@ -152,7 +152,7 @@ public class AuctionControllerIntegrationTest {
             );
             var request = createRequest(networkPoint.getId());
             
-            var response = AuctionControllerIntegrationTest.this.mvc.post()
+            var response = mvc.post()
                     .uri("/api/v1/auctions")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(jsonMapper.writeValueAsString(request));
@@ -175,6 +175,122 @@ public class AuctionControllerIntegrationTest {
             assertThat(auction.getTitle()).isEqualTo(request.title());
             assertThat(auction.getAuctionStatus()).isEqualTo(AuctionStatus.DRAFT);
             assertThat(auction.getNetworkPoint().getId()).isEqualTo(networkPoint.getId());
+        }
+    }
+
+    @Nested
+    @DisplayName("Get Auctions")
+    class GetAuctions {
+        @Test
+        public void shouldReturnAuctionsWithPaginationDetails() {
+            var operator = operatorRepository.saveAndFlush(OperatorTestData.defaultOperator().build());
+            var networkPoint = networkPointRepository.saveAndFlush(
+                    NetworkPointTestData.defaultNetworkPoint().operator(operator).build()
+            );
+            var auction = auctionRepository.saveAndFlush(
+                    AuctionTestData.defaultAuction().networkPoint(networkPoint).build()
+            );
+
+            var response = mvc.get().uri("/api/v1/auctions");
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.OK)
+                    .bodyJson()
+                    .satisfies(json -> {
+                        json.assertThat().extractingPath("$.auctions").isNotNull();
+                        json.assertThat().extractingPath("$.auctions[0].id").isEqualTo(auction.getId().toString());
+                        json.assertThat().extractingPath("$.auctions[0].title").isEqualTo(auction.getTitle());
+                        json.assertThat().extractingPath("$.auctions[0].auctionStatus").isEqualTo("DRAFT");
+                        json.assertThat().extractingPath("$.auctions[0].networkPoint.id")
+                                .isEqualTo(networkPoint.getId().toString());
+                        json.assertThat().extractingPath("$.auctions[0].networkPoint.name")
+                                .isEqualTo(networkPoint.getName());
+                        json.assertThat().extractingPath("$.totalAuctions").isEqualTo(1);
+                        json.assertThat().extractingPath("$.totalPages").isEqualTo(1);
+                        json.assertThat().extractingPath("$.currentPage").isEqualTo(0);
+                        json.assertThat().extractingPath("$.isLastPage").isEqualTo(true);
+                        json.assertThat().extractingPath("$.isFirstPage").isEqualTo(true);
+                    });
+        }
+
+        @Test
+        public void shouldFilterAuctionsByStatus() {
+            var operator = operatorRepository.saveAndFlush(OperatorTestData.defaultOperator().build());
+            var networkPoint = networkPointRepository.saveAndFlush(
+                    NetworkPointTestData.defaultNetworkPoint().operator(operator).build()
+            );
+            var draftAuction = auctionRepository.saveAndFlush(
+                    AuctionTestData.defaultAuction()
+                            .auctionStatus(AuctionStatus.DRAFT)
+                            .networkPoint(networkPoint)
+                            .build()
+            );
+            var scheduledAuction = auctionRepository.saveAndFlush(
+                    AuctionTestData.defaultAuction()
+                            .auctionStatus(AuctionStatus.SCHEDULED)
+                            .networkPoint(networkPoint)
+                            .build()
+            );
+
+            var response = mvc.get().uri("/api/v1/auctions?status=SCHEDULED");
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.OK)
+                    .bodyJson()
+                    .satisfies(json -> {
+                        json.assertThat().extractingPath("$.auctions").isNotNull();
+                        json.assertThat().extractingPath("$.auctions[0].id")
+                                .isEqualTo(scheduledAuction.getId().toString());
+                        json.assertThat().extractingPath("$.auctions[0].auctionStatus")
+                                .isEqualTo("SCHEDULED");
+                        json.assertThat().extractingPath("$.totalAuctions").isEqualTo(1);
+                        json.assertThat().extractingPath("$.totalPages").isEqualTo(1);
+                        json.assertThat().extractingPath("$.currentPage").isEqualTo(0);
+                        json.assertThat().extractingPath("$.isLastPage").isEqualTo(true);
+                        json.assertThat().extractingPath("$.isFirstPage").isEqualTo(true);
+                    });
+            assertThat(draftAuction.getAuctionStatus()).isEqualTo(AuctionStatus.DRAFT);
+        }
+    }
+
+    @Nested
+    @DisplayName("Get Auction")
+    class GetAuction {
+        @Test
+        public void shouldReturnAuctionWithAssociatedNetworkPoint() {
+            var operator = operatorRepository.saveAndFlush(OperatorTestData.defaultOperator().build());
+            var networkPoint = networkPointRepository.saveAndFlush(
+                    NetworkPointTestData.defaultNetworkPoint().operator(operator).build()
+            );
+            var auction = auctionRepository.saveAndFlush(
+                    AuctionTestData.defaultAuction().networkPoint(networkPoint).build()
+            );
+
+            var response = mvc.get().uri("/api/v1/auctions/{auctionId}", auction.getId());
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.OK)
+                    .bodyJson()
+                    .satisfies(json -> {
+                        json.assertThat().extractingPath("$.id").isEqualTo(auction.getId().toString());
+                        json.assertThat().extractingPath("$.title").isEqualTo(auction.getTitle());
+                        json.assertThat().extractingPath("$.auctionStatus").isEqualTo("DRAFT");
+                        json.assertThat().extractingPath("$.networkPoint.id")
+                                .isEqualTo(networkPoint.getId().toString());
+                        json.assertThat().extractingPath("$.networkPoint.name").isEqualTo(networkPoint.getName());
+                    });
+        }
+
+        @Test
+        public void shouldReturnNotFoundWhenAuctionDoesNotExist() {
+            var unknownAuctionId = UUID.randomUUID();
+
+            var response = mvc.get().uri("/api/v1/auctions/{auctionId}", unknownAuctionId);
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.NOT_FOUND)
+                    .bodyJson()
+                    .extractingPath("$.status").isEqualTo(404);
         }
     }
 }
