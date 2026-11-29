@@ -39,8 +39,8 @@ public class NetworkPointControllerIntegrationTest {
 
     @BeforeEach
     void cleanDatabase() {
-        this.operatorRepository.deleteAll();
         this.networkPointRepository.deleteAll();
+        this.operatorRepository.deleteAll();
     }
 
     @Nested

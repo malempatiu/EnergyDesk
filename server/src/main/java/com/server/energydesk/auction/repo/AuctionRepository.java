@@ -2,12 +2,17 @@ package com.server.energydesk.auction.repo;
 
 import com.server.energydesk.auction.entity.Auction;
 import com.server.energydesk.auction.entity.AuctionStatus;
+import org.jspecify.annotations.NonNull;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -26,4 +31,20 @@ public interface AuctionRepository extends JpaRepository<Auction, UUID> {
             @Param("newCapacityEndTime") Instant newCapacityEndTime,
             @Param("excludingStatus") AuctionStatus excludingStatus
     );
+
+    @EntityGraph(attributePaths = {"networkPoint"})
+    @Query("SELECT a FROM Auction a")
+    @NonNull
+    Page<Auction> findAll(@NonNull Pageable pageable);
+
+    @EntityGraph(attributePaths = {"networkPoint"})
+    @Query("SELECT a FROM Auction a WHERE a.auctionStatus = :auctionStatus")
+    Page<Auction> findAllByAuctionStatus(
+            @Param("auctionStatus") AuctionStatus auctionStatus,
+            @NonNull Pageable pageable
+    );
+
+    @EntityGraph(attributePaths = {"networkPoint"})
+    @Query("SELECT a FROM Auction a WHERE a.id = :auctionId")
+    Optional<Auction> findByIdWithNetworkPoint(@Param("auctionId") UUID auctionId);
 }

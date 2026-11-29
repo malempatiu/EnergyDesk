@@ -1,15 +1,20 @@
 package com.server.energydesk.auction.service.impl;
 
 import com.server.energydesk.auction.dto.AuctionCreateRequestDto;
+import com.server.energydesk.auction.dto.AuctionDetailDto;
 import com.server.energydesk.auction.dto.AuctionSummaryDto;
+import com.server.energydesk.auction.dto.AuctionsDto;
 import com.server.energydesk.auction.entity.Auction;
 import com.server.energydesk.auction.entity.AuctionStatus;
 import com.server.energydesk.auction.repo.AuctionRepository;
 import com.server.energydesk.auction.service.AuctionService;
 import com.server.energydesk.network.repo.NetworkPointRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 public class AuctionServiceImpl implements AuctionService {
@@ -47,6 +52,22 @@ public class AuctionServiceImpl implements AuctionService {
         );
 
         return AuctionSummaryDto.from(auction);
+    }
+
+    @Override
+    public AuctionsDto getAuctions(Integer page, Integer size, AuctionStatus auctionStatus) {
+        var pageable = PageRequest.of(page, size);
+        var result = auctionStatus == null
+                ? this.auctionRepo.findAll(pageable)
+                : this.auctionRepo.findAllByAuctionStatus(auctionStatus, pageable);
+        return AuctionsDto.from(result);
+    }
+
+    @Override
+    public AuctionDetailDto getAuction(UUID auctionId) {
+        var auction = this.auctionRepo.findByIdWithNetworkPoint(auctionId)
+                .orElseThrow(() -> new EntityNotFoundException("Auction not found for the given id: " + auctionId));
+        return AuctionDetailDto.from(auction);
     }
 
     private void validateNoOverlappingAuction(AuctionCreateRequestDto dto) {
