@@ -115,6 +115,31 @@ public class AuctionServiceImpl implements AuctionService {
         return AuctionDetailDto.from(auction);
     }
 
+    @Override
+    @Transactional
+    public void updateAuctionStatuses() {
+
+        var now = Instant.now();
+
+        // Find scheduled auctions whose opening time has arrived and update status to OPEN
+        this.auctionRepo.findAuctionsReadyToOpen(
+                AuctionStatus.SCHEDULED,
+                now
+        ).forEach(auction -> {
+            auction.setAuctionStatus(AuctionStatus.OPEN);
+            auction.setUpdatedAt(now);
+        });
+
+        // Find open auctions whose closing time has arrived and update status to CLOSE
+        this.auctionRepo.findAuctionsReadyToClose(
+                AuctionStatus.OPEN,
+                now
+        ).forEach(auction -> {
+            auction.setAuctionStatus(AuctionStatus.CLOSED);
+            auction.setUpdatedAt(now);
+        });
+    }
+
     private void validateNoOverlappingAuction(AuctionCreateRequestDto dto) {
         this.validateNoOverlappingAuction(dto.networkPointId(), dto.capacityStartTime(), dto.capacityEndTime());
     }
