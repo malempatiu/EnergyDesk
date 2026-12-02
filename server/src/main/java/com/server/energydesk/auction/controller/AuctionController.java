@@ -2,6 +2,7 @@ package com.server.energydesk.auction.controller;
 
 import com.server.energydesk.auction.dto.AuctionCreateRequestDto;
 import com.server.energydesk.auction.dto.AuctionDetailDto;
+import com.server.energydesk.auction.dto.AuctionPublishDto;
 import com.server.energydesk.auction.dto.AuctionSummaryDto;
 import com.server.energydesk.auction.dto.AuctionsDto;
 import com.server.energydesk.auction.entity.AuctionStatus;
@@ -47,6 +48,12 @@ public class AuctionController {
             @PathVariable UUID auctionId
     ) {
         var result = this.auctionService.getAuction(auctionId);
+        return new ResponseEntity<>(result, HttpStatus.OK);
+    }
+
+    @PatchMapping(path = "/{auctionId}/publish", version = "v1")
+    public ResponseEntity<AuctionPublishDto> publishAuction(@PathVariable UUID auctionId) {
+        var result = this.auctionService.publishAuction(auctionId);
         return new ResponseEntity<>(result, HttpStatus.OK);
     }
 }
