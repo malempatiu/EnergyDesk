@@ -12,6 +12,7 @@ import com.server.energydesk.operator.repo.OperatorRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -26,6 +27,7 @@ public class NetworkPointServiceImpl implements NetworkPointService {
     }
 
     @Override
+    @Transactional
     public NetworkPointDto createNetworkPoint(UUID operatorId, NetworkPointCreateRequestDto dto) {
         var operator = this.findOperator(operatorId);
         var networkPoint = NetworkPoint
@@ -42,12 +44,14 @@ public class NetworkPointServiceImpl implements NetworkPointService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public NetworkPointsDto getNetworkPoints(Integer size, Integer page) {
         var result = this.networkPointRepo.findAllWithOperator(PageRequest.of(page, size));
         return NetworkPointsDto.from(result);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public OperatorNetworkPointsDto getOperatorNetworkPoints(UUID operatorId, Integer size, Integer page) {
         var operator = this.findOperator(operatorId);
         var result = this.networkPointRepo.findAllByOperatorId(PageRequest.of(page, size), operatorId);

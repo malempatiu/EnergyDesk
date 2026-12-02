@@ -5,6 +5,7 @@ import com.server.energydesk.auction.dto.AuctionCreateRequestDto;
 import com.server.energydesk.auction.entity.AuctionStatus;
 import com.server.energydesk.auction.repo.AuctionRepository;
 import com.server.energydesk.network.NetworkPointTestData;
+import com.server.energydesk.network.entity.NetworkPoint;
 import com.server.energydesk.network.repo.NetworkPointRepository;
 import com.server.energydesk.operator.OperatorTestData;
 import com.server.energydesk.operator.repo.OperatorRepository;
@@ -286,6 +287,149 @@ public class AuctionControllerIntegrationTest {
             var unknownAuctionId = UUID.randomUUID();
 
             var response = mvc.get().uri("/api/v1/auctions/{auctionId}", unknownAuctionId);
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.NOT_FOUND)
+                    .bodyJson()
+                    .extractingPath("$.status").isEqualTo(404);
+        }
+    }
+
+    @Nested
+    @DisplayName("Publish Auctions")
+    class PublishAuctions {
+        private NetworkPoint createNetworkPoint() {
+            var operator = operatorRepository.saveAndFlush(OperatorTestData.defaultOperator().build());
+            return networkPointRepository.saveAndFlush(
+                    NetworkPointTestData.defaultNetworkPoint().operator(operator).build()
+            );
+        }
+
+        @Test
+        public void shouldPublishDraftAuctionAsScheduled() {
+            var networkPoint = createNetworkPoint();
+            var openingTime = Instant.now().plusSeconds(120);
+            var closingTime = openingTime.plusSeconds(360);
+            var auction = auctionRepository.saveAndFlush(
+                    AuctionTestData.defaultAuction()
+                            .networkPoint(networkPoint)
+                            .openingTime(openingTime)
+                            .closingTime(closingTime)
+                            .build()
+            );
+
+            var response = mvc.patch()
+                    .uri("/api/v1/auctions/{auctionId}/publish", auction.getId());
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.OK)
+                    .bodyJson()
+                    .satisfies(json -> {
+                        json.assertThat().extractingPath("$.id").isEqualTo(auction.getId().toString());
+                        json.assertThat().extractingPath("$.title").isEqualTo(auction.getTitle());
+                        json.assertThat().extractingPath("$.status").isEqualTo("SCHEDULED");
+                        json.assertThat().extractingPath("$.openingTime").isEqualTo(openingTime.toString());
+                        json.assertThat().extractingPath("$.closingTime").isEqualTo(closingTime.toString());
+                    });
+
+            assertThat(auctionRepository.findById(auction.getId()).orElseThrow().getAuctionStatus())
+                    .isEqualTo(AuctionStatus.SCHEDULED);
+        }
+
+        @Test
+        public void shouldPublishAuctionAsOpenWhenOpeningTimeHasPassedAndClosingTimeIsFuture() {
+            var networkPoint = createNetworkPoint();
+            var openingTime = Instant.now().minusSeconds(60);
+            var closingTime = Instant.now().plusSeconds(360);
+            var auction = auctionRepository.saveAndFlush(
+                    AuctionTestData.defaultAuction()
+                            .networkPoint(networkPoint)
+                            .openingTime(openingTime)
+                            .closingTime(closingTime)
+                            .build()
+            );
+
+            var response = mvc.patch()
+                    .uri("/api/v1/auctions/{auctionId}/publish", auction.getId());
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.OK)
+                    .bodyJson()
+                    .satisfies(json -> {
+                        json.assertThat().extractingPath("$.status").isEqualTo("OPEN");
+                        json.assertThat().extractingPath("$.openingTime").isEqualTo(openingTime.toString());
+                        json.assertThat().extractingPath("$.closingTime").isEqualTo(closingTime.toString());
+                    });
+
+            assertThat(auctionRepository.findById(auction.getId()).orElseThrow().getAuctionStatus())
+                    .isEqualTo(AuctionStatus.OPEN);
+        }
+
+        @Test
+        public void shouldIgnoreOverlappingDraftAuctionsWhenPublishing() {
+            var networkPoint = createNetworkPoint();
+            var openingTime = Instant.now().plusSeconds(120);
+            var closingTime = openingTime.plusSeconds(360);
+            var auction = auctionRepository.saveAndFlush(
+                    AuctionTestData.defaultAuction()
+                            .networkPoint(networkPoint)
+                            .openingTime(openingTime)
+                            .closingTime(closingTime)
+                            .build()
+            );
+            auctionRepository.saveAndFlush(
+                    AuctionTestData.defaultAuction()
+                            .networkPoint(networkPoint)
+                            .capacityStartTime(auction.getCapacityStartTime())
+                            .capacityEndTime(auction.getCapacityEndTime())
+                            .build()
+            );
+
+            var response = mvc.patch()
+                    .uri("/api/v1/auctions/{auctionId}/publish", auction.getId());
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.OK)
+                    .bodyJson()
+                    .extractingPath("$.status").isEqualTo("SCHEDULED");
+        }
+
+        @Test
+        public void shouldRejectPublishingWhenAnActiveAuctionOverlaps() {
+            var networkPoint = createNetworkPoint();
+            var openingTime = Instant.now().plusSeconds(120);
+            var closingTime = openingTime.plusSeconds(360);
+            var auction = auctionRepository.saveAndFlush(
+                    AuctionTestData.defaultAuction()
+                            .networkPoint(networkPoint)
+                            .openingTime(openingTime)
+                            .closingTime(closingTime)
+                            .build()
+            );
+            auctionRepository.saveAndFlush(
+                    AuctionTestData.defaultAuction()
+                            .networkPoint(networkPoint)
+                            .auctionStatus(AuctionStatus.SCHEDULED)
+                            .capacityStartTime(auction.getCapacityStartTime())
+                            .capacityEndTime(auction.getCapacityEndTime())
+                            .build()
+            );
+
+            var response = mvc.patch()
+                    .uri("/api/v1/auctions/{auctionId}/publish", auction.getId());
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.BAD_REQUEST)
+                    .bodyJson()
+                    .extractingPath("$.status").isEqualTo(400);
+            assertThat(auctionRepository.findById(auction.getId()).orElseThrow().getAuctionStatus())
+                    .isEqualTo(AuctionStatus.DRAFT);
+        }
+
+        @Test
+        public void shouldReturnNotFoundWhenAuctionDoesNotExist() {
+            var response = mvc.patch()
+                    .uri("/api/v1/auctions/{auctionId}/publish", UUID.randomUUID());
 
             assertThat(response)
                     .hasStatus(HttpStatus.NOT_FOUND)

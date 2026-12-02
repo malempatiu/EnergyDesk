@@ -2,6 +2,7 @@ package com.server.energydesk.auction.service.impl;
 
 import com.server.energydesk.auction.dto.AuctionCreateRequestDto;
 import com.server.energydesk.auction.dto.AuctionDetailDto;
+import com.server.energydesk.auction.dto.AuctionPublishDto;
 import com.server.energydesk.auction.dto.AuctionSummaryDto;
 import com.server.energydesk.auction.dto.AuctionsDto;
 import com.server.energydesk.auction.entity.Auction;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -55,6 +57,48 @@ public class AuctionServiceImpl implements AuctionService {
     }
 
     @Override
+    @Transactional
+    public AuctionPublishDto publishAuction(UUID auctionId) {
+        var auction = this.auctionRepo.findById(auctionId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Auction not found for the given id: " + auctionId
+                ));
+
+        if (auction.getAuctionStatus() != AuctionStatus.DRAFT) {
+            throw new IllegalStateException("Only draft auctions can be published.");
+        }
+
+        var now = Instant.now();
+        if (!auction.getClosingTime().isAfter(auction.getOpeningTime())) {
+            throw new IllegalStateException("Closing time must be after opening time.");
+        }
+        if (!auction.getClosingTime().isAfter(now)) {
+            throw new IllegalStateException("Closing time must be in the future.");
+        }
+        if (!auction.getCapacityStartTime().isBefore(auction.getCapacityEndTime())) {
+            throw new IllegalStateException("Capacity start time must be before capacity end time.");
+        }
+        if (auction.getAvailableCapacity().signum() <= 0) {
+            throw new IllegalStateException("Available capacity must be greater than zero.");
+        }
+        if (auction.getMinimumBidPrice().signum() <= 0) {
+            throw new IllegalStateException("Minimum bid price must be greater than zero.");
+        }
+        this.validateNoOverlappingAuction(
+                auction.getNetworkPoint().getId(),
+                auction.getCapacityStartTime(),
+                auction.getCapacityEndTime()
+        );
+
+        auction.setAuctionStatus(
+                auction.getOpeningTime().isAfter(now) ? AuctionStatus.SCHEDULED : AuctionStatus.OPEN
+        );
+        auction.setUpdatedAt(now);
+        return AuctionPublishDto.from(auction);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public AuctionsDto getAuctions(Integer page, Integer size, AuctionStatus auctionStatus) {
         var pageable = PageRequest.of(page, size);
         var result = auctionStatus == null
@@ -64,6 +108,7 @@ public class AuctionServiceImpl implements AuctionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public AuctionDetailDto getAuction(UUID auctionId) {
         var auction = this.auctionRepo.findByIdWithNetworkPoint(auctionId)
                 .orElseThrow(() -> new EntityNotFoundException("Auction not found for the given id: " + auctionId));
@@ -71,10 +116,18 @@ public class AuctionServiceImpl implements AuctionService {
     }
 
     private void validateNoOverlappingAuction(AuctionCreateRequestDto dto) {
+        this.validateNoOverlappingAuction(dto.networkPointId(), dto.capacityStartTime(), dto.capacityEndTime());
+    }
+
+    private void validateNoOverlappingAuction(
+            UUID networkPointId,
+            Instant capacityStartTime,
+            Instant capacityEndTime
+    ) {
         boolean isOverlapping = this.auctionRepo.existsOverlappingAuction(
-                dto.networkPointId(),
-                dto.capacityStartTime(),
-                dto.capacityEndTime(),
+                networkPointId,
+                capacityStartTime,
+                capacityEndTime,
                 AuctionStatus.DRAFT
         );
         if (isOverlapping) {
