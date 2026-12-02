@@ -55,6 +55,7 @@ public class AuctionServiceImpl implements AuctionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public AuctionsDto getAuctions(Integer page, Integer size, AuctionStatus auctionStatus) {
         var pageable = PageRequest.of(page, size);
         var result = auctionStatus == null
@@ -64,6 +65,7 @@ public class AuctionServiceImpl implements AuctionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public AuctionDetailDto getAuction(UUID auctionId) {
         var auction = this.auctionRepo.findByIdWithNetworkPoint(auctionId)
                 .orElseThrow(() -> new EntityNotFoundException("Auction not found for the given id: " + auctionId));

@@ -9,6 +9,7 @@ import com.server.energydesk.operator.service.OperatorService;
 import jakarta.persistence.EntityExistsException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class OperatorServiceImpl implements OperatorService {
@@ -19,6 +20,7 @@ public class OperatorServiceImpl implements OperatorService {
     }
 
     @Override
+    @Transactional
     public OperatorDto createOperator(OperatorCreateRequestDto operatorCreateRequestDto) {
         if (this.operatorRepo.findByEmail(operatorCreateRequestDto.email()).isPresent()) {
             throw new EntityExistsException("Operator with email " + operatorCreateRequestDto.email() + " already exists");

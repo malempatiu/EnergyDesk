@@ -9,6 +9,7 @@ import com.server.energydesk.shipper.service.ShipperService;
 import jakarta.persistence.EntityExistsException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ShipperServiceImpl implements ShipperService {
@@ -19,6 +20,7 @@ public class ShipperServiceImpl implements ShipperService {
     }
 
     @Override
+    @Transactional
     public ShipperDto createShipper(ShipperCreateRequestDto shipperCreateRequestDto) {
         if (this.shipperRepo.findByEmail(shipperCreateRequestDto.email()).isPresent()) {
             throw new EntityExistsException("Shipper with email " + shipperCreateRequestDto.email() + " already exists");
