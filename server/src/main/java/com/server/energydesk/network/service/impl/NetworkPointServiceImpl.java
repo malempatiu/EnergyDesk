@@ -1,5 +1,6 @@
 package com.server.energydesk.network.service.impl;
 
+import com.server.energydesk.common.PaginationHelper;
 import com.server.energydesk.network.dto.NetworkPointCreateRequestDto;
 import com.server.energydesk.network.dto.NetworkPointDto;
 import com.server.energydesk.network.dto.NetworkPointsDto;
@@ -10,7 +11,6 @@ import com.server.energydesk.network.service.NetworkPointService;
 import com.server.energydesk.operator.entity.Operator;
 import com.server.energydesk.operator.repo.OperatorRepository;
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,16 +45,16 @@ public class NetworkPointServiceImpl implements NetworkPointService {
 
     @Override
     @Transactional(readOnly = true)
-    public NetworkPointsDto getNetworkPoints(Integer size, Integer page) {
-        var result = this.networkPointRepo.findAllWithOperator(PageRequest.of(page, size));
+    public NetworkPointsDto getNetworkPoints(Integer page, Integer size) {
+        var result = this.networkPointRepo.findAllWithOperator(PaginationHelper.of(page, size));
         return NetworkPointsDto.from(result);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public OperatorNetworkPointsDto getOperatorNetworkPoints(UUID operatorId, Integer size, Integer page) {
+    public OperatorNetworkPointsDto getOperatorNetworkPoints(UUID operatorId, Integer page, Integer size) {
         var operator = this.findOperator(operatorId);
-        var result = this.networkPointRepo.findAllByOperatorId(PageRequest.of(page, size), operatorId);
+        var result = this.networkPointRepo.findAllByOperatorId(PaginationHelper.of(page, size), operatorId);
         return OperatorNetworkPointsDto.from(result, operator);
     }
 

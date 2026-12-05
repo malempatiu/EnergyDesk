@@ -10,8 +10,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.w3c.dom.stylesheets.LinkStyle;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -47,4 +49,16 @@ public interface AuctionRepository extends JpaRepository<Auction, UUID> {
     @EntityGraph(attributePaths = {"networkPoint"})
     @Query("SELECT a FROM Auction a WHERE a.id = :auctionId")
     Optional<Auction> findByIdWithNetworkPoint(@Param("auctionId") UUID auctionId);
+
+    @Query("SELECT a FROM Auction a where a.auctionStatus = :status AND a.openingTime <= :now ")
+    List<Auction> findAuctionsReadyToOpen(
+            @Param("status") AuctionStatus status,
+            @Param("now") Instant now
+    );
+
+    @Query("SELECT a FROM Auction a where a.auctionStatus = :status AND a.closingTime <= :now ")
+    List<Auction> findAuctionsReadyToClose(
+            @Param("status") AuctionStatus status,
+            @Param("now") Instant now
+    );
 }

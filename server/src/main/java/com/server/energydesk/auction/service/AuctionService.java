@@ -14,4 +14,5 @@ public interface AuctionService {
    AuctionPublishDto publishAuction(UUID auctionId);
    AuctionsDto getAuctions(Integer page, Integer size, AuctionStatus auctionStatus);
    AuctionDetailDto getAuction(UUID auctionId);
+   void updateAuctionStatuses();
 }

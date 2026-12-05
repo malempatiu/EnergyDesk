@@ -1,5 +1,6 @@
 package com.server.energydesk.shipper.service.impl;
 
+import com.server.energydesk.common.PaginationHelper;
 import com.server.energydesk.shipper.dto.ShipperCreateRequestDto;
 import com.server.energydesk.shipper.dto.ShipperDto;
 import com.server.energydesk.shipper.dto.ShippersDto;
@@ -7,7 +8,6 @@ import com.server.energydesk.shipper.entity.Shipper;
 import com.server.energydesk.shipper.repo.ShipperRepository;
 import com.server.energydesk.shipper.service.ShipperService;
 import jakarta.persistence.EntityExistsException;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +38,7 @@ public class ShipperServiceImpl implements ShipperService {
 
     @Override
     public ShippersDto getShippers(Integer page, Integer size) {
-        var result = this.shipperRepo.findAll(PageRequest.of(page, size));
+        var result = this.shipperRepo.findAll(PaginationHelper.of(page, size));
         return ShippersDto.from(result);
     }
 }
