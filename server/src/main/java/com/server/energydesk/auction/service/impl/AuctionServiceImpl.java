@@ -9,6 +9,7 @@ import com.server.energydesk.auction.entity.Auction;
 import com.server.energydesk.auction.entity.AuctionStatus;
 import com.server.energydesk.auction.repo.AuctionRepository;
 import com.server.energydesk.auction.service.AuctionService;
+import com.server.energydesk.common.PaginationHelper;
 import com.server.energydesk.network.repo.NetworkPointRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.domain.PageRequest;
@@ -100,7 +101,7 @@ public class AuctionServiceImpl implements AuctionService {
     @Override
     @Transactional(readOnly = true)
     public AuctionsDto getAuctions(Integer page, Integer size, AuctionStatus auctionStatus) {
-        var pageable = PageRequest.of(page, size);
+        var pageable = PaginationHelper.of(page, size);
         var result = auctionStatus == null
                 ? this.auctionRepo.findAll(pageable)
                 : this.auctionRepo.findAllByAuctionStatus(auctionStatus, pageable);

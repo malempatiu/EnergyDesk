@@ -1,5 +1,6 @@
 package com.server.energydesk.operator.service.impl;
 
+import com.server.energydesk.common.PaginationHelper;
 import com.server.energydesk.operator.dto.OperatorCreateRequestDto;
 import com.server.energydesk.operator.dto.OperatorDto;
 import com.server.energydesk.operator.dto.OperatorsDto;
@@ -7,7 +8,6 @@ import com.server.energydesk.operator.entity.Operator;
 import com.server.energydesk.operator.repo.OperatorRepository;
 import com.server.energydesk.operator.service.OperatorService;
 import jakarta.persistence.EntityExistsException;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +38,7 @@ public class OperatorServiceImpl implements OperatorService {
 
     @Override
     public OperatorsDto getOperators(Integer page, Integer size) {
-        var result = this.operatorRepo.findAll(PageRequest.of(page, size));
+        var result = this.operatorRepo.findAll(PaginationHelper.of(page, size));
         return OperatorsDto.from(result);
     }
 }

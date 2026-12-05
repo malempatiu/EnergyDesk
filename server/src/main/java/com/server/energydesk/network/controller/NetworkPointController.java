@@ -35,11 +35,7 @@ public class NetworkPointController {
             @RequestParam("size") Integer size,
             @RequestParam("page") Integer page
     ) {
-        var operatorNetworkPoints = this.networkPointService.getOperatorNetworkPoints(
-                operatorId,
-                size == null || size < 0 ? 2 : size,
-                page == null || page < 0 ? 0 : page
-        );
+        var operatorNetworkPoints = this.networkPointService.getOperatorNetworkPoints(operatorId, page, size);
         return new ResponseEntity<>(operatorNetworkPoints, HttpStatus.OK);
     }
 
@@ -48,10 +44,7 @@ public class NetworkPointController {
             @RequestParam("size") Integer size,
             @RequestParam("page") Integer page
     ) {
-        var result = this.networkPointService.getNetworkPoints(
-                size == null || size < 0 ? 2 : size,
-                page == null || page < 0 ? 0 : page
-        );
+        var result = this.networkPointService.getNetworkPoints(page, size);
         return new ResponseEntity<>(result, HttpStatus.OK);
     }
 }

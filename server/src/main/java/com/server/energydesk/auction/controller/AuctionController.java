@@ -35,11 +35,7 @@ public class AuctionController {
             @RequestParam(value = "size", required = false) Integer size,
             @RequestParam(value = "status", required = false) AuctionStatus status
     ) {
-        var result = this.auctionService.getAuctions(
-                page == null || page < 0 ? 0 : page,
-                size == null || size < 0 ? 5 : size,
-                status
-        );
+        var result = this.auctionService.getAuctions(page, size, status);
         return new ResponseEntity<>(result, HttpStatus.OK);
     }
 

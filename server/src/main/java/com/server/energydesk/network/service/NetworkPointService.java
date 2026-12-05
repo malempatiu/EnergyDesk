@@ -9,6 +9,6 @@ import java.util.UUID;
 
 public interface NetworkPointService {
     NetworkPointDto createNetworkPoint(UUID operatorId, NetworkPointCreateRequestDto networkPointCreateRequestDto);
-    NetworkPointsDto getNetworkPoints(Integer size, Integer page);
-    OperatorNetworkPointsDto getOperatorNetworkPoints(UUID operatorId, Integer size, Integer page);
+    NetworkPointsDto getNetworkPoints(Integer page, Integer size);
+    OperatorNetworkPointsDto getOperatorNetworkPoints(UUID operatorId, Integer page, Integer size);
 }
