@@ -2,14 +2,14 @@ package com.server.energydesk.bid.controller;
 
 import com.server.energydesk.bid.dto.BidCreateRequestDto;
 import com.server.energydesk.bid.dto.BidSummaryDto;
+import com.server.energydesk.bid.dto.BidUpdateRequestDto;
 import com.server.energydesk.bid.service.BidService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping(path = "/api/{version}/bids")
@@ -24,5 +24,15 @@ public class BidController {
     public ResponseEntity<BidSummaryDto> createBid(@Valid @RequestBody BidCreateRequestDto bidCreateRequestDto) {
         var result = this.bidService.createBid(bidCreateRequestDto);
         return new ResponseEntity<>(result, HttpStatus.CREATED);
+    }
+
+    @PatchMapping(path = "/{bidId}", version = "v1")
+    public ResponseEntity<BidSummaryDto> updateBid(
+            @PathVariable UUID bidId,
+            @RequestParam UUID shipperId, // TODO: authentication should determine the shipper identity instead.
+            @Valid @RequestBody BidUpdateRequestDto dto
+    ) {
+        var result = this.bidService.updateBid(bidId, shipperId, dto);
+        return new ResponseEntity<>(result, HttpStatus.OK);
     }
 }

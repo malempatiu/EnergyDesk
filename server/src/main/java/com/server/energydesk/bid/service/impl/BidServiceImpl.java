@@ -5,6 +5,7 @@ import com.server.energydesk.auction.entity.AuctionStatus;
 import com.server.energydesk.auction.repo.AuctionRepository;
 import com.server.energydesk.bid.dto.BidCreateRequestDto;
 import com.server.energydesk.bid.dto.BidSummaryDto;
+import com.server.energydesk.bid.dto.BidUpdateRequestDto;
 import com.server.energydesk.bid.entity.Bid;
 import com.server.energydesk.bid.repo.BidRepository;
 import com.server.energydesk.bid.service.BidService;
@@ -16,6 +17,8 @@ import com.server.energydesk.shipper.repo.ShipperRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 @AllArgsConstructor
@@ -54,6 +57,39 @@ public class BidServiceImpl implements BidService {
 
         var result = this.bidRepo.save(bid);
         return BidSummaryDto.from(result);
+    }
+
+    @Override
+    @Transactional
+    public BidSummaryDto updateBid(UUID id, UUID shipperId, BidUpdateRequestDto dto) {
+        Bid bid = this.bidRepo
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Bid not found"));
+
+        if (!bid.getShipper().getId().equals(shipperId)) {
+            throw new ResourceConflictException("Bid does not belong to this shipper");
+        }
+
+        Auction auction = bid.getAuction();
+
+        if (auction.getAuctionStatus() != AuctionStatus.OPEN) {
+            throw new ResourceConflictException("Bids can only be updated for open auctions");
+        }
+
+        this.validateBidRequest(
+                new BidCreateRequestDto(
+                        auction.getId(),
+                        shipperId,
+                        dto.requestedCapacity(),
+                        dto.bidPrice()
+                ),
+                auction
+        );
+
+        bid.setRequiredCapacity(dto.requestedCapacity());
+        bid.setBidPrice(dto.bidPrice());
+
+        return BidSummaryDto.from(bid);
     }
 
     private void validateBidRequest(BidCreateRequestDto dto, Auction auction) {
