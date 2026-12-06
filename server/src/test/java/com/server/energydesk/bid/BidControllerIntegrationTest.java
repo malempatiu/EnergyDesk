@@ -276,6 +276,32 @@ class BidControllerIntegrationTest {
     @DisplayName("Get Bids")
     class GetBids {
         @Test
+        void shouldReturnBidsPage() {
+            var firstBid = createBid();
+            var secondBid = createBid();
+
+            mvc.get()
+                    .uri("/api/v1/bids")
+                    .queryParam("page", "0")
+                    .queryParam("size", "2")
+                    .assertThat()
+                    .hasStatus(HttpStatus.OK)
+                    .bodyJson()
+                    .satisfies(json -> {
+                        json.assertThat().extractingPath("$.bids.length()").isEqualTo(2);
+                        json.assertThat().extractingPath("$.bids[0].id")
+                                .isIn(firstBid.getId().toString(), secondBid.getId().toString());
+                        json.assertThat().extractingPath("$.bids[1].id")
+                                .isIn(firstBid.getId().toString(), secondBid.getId().toString());
+                        json.assertThat().extractingPath("$.totalBids").isEqualTo(2);
+                        json.assertThat().extractingPath("$.totalPages").isEqualTo(1);
+                        json.assertThat().extractingPath("$.currentPage").isEqualTo(0);
+                        json.assertThat().extractingPath("$.isLastPage").isEqualTo(true);
+                        json.assertThat().extractingPath("$.isFirstPage").isEqualTo(true);
+                    });
+        }
+
+        @Test
         void shouldReturnBidDetailsWhenBidExists() {
             var bid = createBid();
 

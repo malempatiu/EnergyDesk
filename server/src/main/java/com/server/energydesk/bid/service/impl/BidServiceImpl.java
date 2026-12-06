@@ -3,16 +3,14 @@ package com.server.energydesk.bid.service.impl;
 import com.server.energydesk.auction.entity.Auction;
 import com.server.energydesk.auction.entity.AuctionStatus;
 import com.server.energydesk.auction.repo.AuctionRepository;
-import com.server.energydesk.bid.dto.BidCreateRequestDto;
-import com.server.energydesk.bid.dto.BidDetailDto;
-import com.server.energydesk.bid.dto.BidSummaryDto;
-import com.server.energydesk.bid.dto.BidUpdateRequestDto;
+import com.server.energydesk.bid.dto.*;
 import com.server.energydesk.bid.entity.Bid;
 import com.server.energydesk.bid.repo.BidRepository;
 import com.server.energydesk.bid.service.BidService;
 import com.server.energydesk.common.exception.BadRequestException;
 import com.server.energydesk.common.exception.ResourceConflictException;
 import com.server.energydesk.common.exception.ResourceNotFoundException;
+import com.server.energydesk.common.helpers.PaginationHelper;
 import com.server.energydesk.shipper.entity.Shipper;
 import com.server.energydesk.shipper.repo.ShipperRepository;
 import lombok.AllArgsConstructor;
@@ -99,6 +97,13 @@ public class BidServiceImpl implements BidService {
         bid.setBidPrice(dto.bidPrice());
 
         return BidSummaryDto.from(bid);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BidsDto getBids(Integer page, Integer size) {
+        var result = this.bidRepo.findAll(PaginationHelper.of(page, size));
+        return BidsDto.from(result);
     }
 
     private void validateBidRequest(BidCreateRequestDto dto, Auction auction) {
