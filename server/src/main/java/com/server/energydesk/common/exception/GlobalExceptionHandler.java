@@ -1,8 +1,6 @@
 package com.server.energydesk.common.exception;
 
 import com.server.energydesk.common.exception.dto.ErrorDto;
-import jakarta.persistence.EntityExistsException;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -27,14 +25,14 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler
-    public ResponseEntity<ErrorDto> handleEntityExistsException(EntityExistsException ex) {
+    public ResponseEntity<ErrorDto> handleResourceAlreadyExistsException(ResourceAlreadyExistsException ex) {
         return new ResponseEntity<>(
                 new ErrorDto(ex.getMessage(), HttpStatus.CONFLICT.value()
                 ), HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler
-    public ResponseEntity<ErrorDto> handleEntityNotFoundException(EntityNotFoundException ex) {
+    public ResponseEntity<ErrorDto> handleResourceNotFoundException(ResourceNotFoundException ex) {
         return new ResponseEntity<>(
                 new ErrorDto(ex.getMessage(), HttpStatus.NOT_FOUND.value()
                 ), HttpStatus.NOT_FOUND);
@@ -50,16 +48,16 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler
-    public ResponseEntity<ErrorDto> handleIllegalStateException(IllegalStateException ex) {
+    public ResponseEntity<ErrorDto> handleResourceConflictException(ResourceConflictException ex) {
         ErrorDto errorDto = new ErrorDto(
                 ex.getMessage(),
-                HttpStatus.BAD_REQUEST.value()
+                HttpStatus.CONFLICT.value()
         );
-        return new ResponseEntity<>(errorDto, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(errorDto, HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler
-    public ResponseEntity<ErrorDto> handleIllegalArgumentException(IllegalArgumentException ex) {
+    public ResponseEntity<ErrorDto> handleBadRequestException(BadRequestException ex) {
         ErrorDto errorDto = new ErrorDto(
                 ex.getMessage(),
                 HttpStatus.BAD_REQUEST.value()

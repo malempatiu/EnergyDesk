@@ -239,9 +239,9 @@ class BidControllerIntegrationTest {
             var duplicate = submitBid(auction.getId(), shipper.getId());
 
             assertThat(duplicate)
-                    .hasStatus(HttpStatus.BAD_REQUEST)
+                    .hasStatus(HttpStatus.CONFLICT)
                     .bodyJson()
-                    .extractingPath("$.status").isEqualTo(400);
+                    .extractingPath("$.status").isEqualTo(409);
             assertThat(bidRepository.count()).isEqualTo(1);
         }
 
@@ -277,9 +277,9 @@ class BidControllerIntegrationTest {
         var response = submitBid(auction.getId(), shipper.getId());
 
         assertThat(response)
-                .hasStatus(HttpStatus.BAD_REQUEST)
+                .hasStatus(HttpStatus.CONFLICT)
                 .bodyJson()
-                .extractingPath("$.status").isEqualTo(400);
+                .extractingPath("$.status").isEqualTo(409);
         assertThat(bidRepository.count()).isZero();
     }
 

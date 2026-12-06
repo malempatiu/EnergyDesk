@@ -1,13 +1,13 @@
 package com.server.energydesk.shipper.service.impl;
 
-import com.server.energydesk.common.PaginationHelper;
+import com.server.energydesk.common.exception.ResourceAlreadyExistsException;
+import com.server.energydesk.common.helpers.PaginationHelper;
 import com.server.energydesk.shipper.dto.ShipperCreateRequestDto;
 import com.server.energydesk.shipper.dto.ShipperDto;
 import com.server.energydesk.shipper.dto.ShippersDto;
 import com.server.energydesk.shipper.entity.Shipper;
 import com.server.energydesk.shipper.repo.ShipperRepository;
 import com.server.energydesk.shipper.service.ShipperService;
-import jakarta.persistence.EntityExistsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +23,7 @@ public class ShipperServiceImpl implements ShipperService {
     @Transactional
     public ShipperDto createShipper(ShipperCreateRequestDto shipperCreateRequestDto) {
         if (this.shipperRepo.findByEmail(shipperCreateRequestDto.email()).isPresent()) {
-            throw new EntityExistsException("Shipper with email " + shipperCreateRequestDto.email() + " already exists");
+            throw new ResourceAlreadyExistsException("Shipper with email " + shipperCreateRequestDto.email() + " already exists");
         }
         var shipper = Shipper
                 .builder()

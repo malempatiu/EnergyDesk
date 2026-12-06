@@ -139,9 +139,9 @@ public class AuctionControllerIntegrationTest {
                     .content(jsonMapper.writeValueAsString(request));
 
             assertThat(response)
-                    .hasStatus(HttpStatus.BAD_REQUEST)
+                    .hasStatus(HttpStatus.CONFLICT)
                     .bodyJson()
-                    .extractingPath("$.status").isEqualTo(400);
+                    .extractingPath("$.status").isEqualTo(409);
 
             assertThat(auctionRepository.count()).isEqualTo(1);
         }
@@ -419,9 +419,9 @@ public class AuctionControllerIntegrationTest {
                     .uri("/api/v1/auctions/{auctionId}/publish", auction.getId());
 
             assertThat(response)
-                    .hasStatus(HttpStatus.BAD_REQUEST)
+                    .hasStatus(HttpStatus.CONFLICT)
                     .bodyJson()
-                    .extractingPath("$.status").isEqualTo(400);
+                    .extractingPath("$.status").isEqualTo(409);
             assertThat(auctionRepository.findById(auction.getId()).orElseThrow().getAuctionStatus())
                     .isEqualTo(AuctionStatus.DRAFT);
         }

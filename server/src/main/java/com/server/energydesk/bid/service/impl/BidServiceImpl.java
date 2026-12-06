@@ -8,9 +8,11 @@ import com.server.energydesk.bid.dto.BidSummaryDto;
 import com.server.energydesk.bid.entity.Bid;
 import com.server.energydesk.bid.repo.BidRepository;
 import com.server.energydesk.bid.service.BidService;
+import com.server.energydesk.common.exception.BadRequestException;
+import com.server.energydesk.common.exception.ResourceConflictException;
+import com.server.energydesk.common.exception.ResourceNotFoundException;
 import com.server.energydesk.shipper.entity.Shipper;
 import com.server.energydesk.shipper.repo.ShipperRepository;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,18 +29,18 @@ public class BidServiceImpl implements BidService {
     public BidSummaryDto createBid(BidCreateRequestDto dto) {
         var auction = this.auctionRepo.findById(
                 dto.auctionId()
-        ).orElseThrow(() -> new EntityNotFoundException("Auction not found!"));
+        ).orElseThrow(() -> new ResourceNotFoundException("Auction not found!"));
 
         if (auction.getAuctionStatus() != AuctionStatus.OPEN) {
-            throw new IllegalStateException("Bids can only be submitted for open auctions");
+            throw new ResourceConflictException("Bids can only be submitted for open auctions");
         }
 
         Shipper shipper = this.shipperRepo.findById(
                 dto.shipperId()
-        ).orElseThrow(() -> new EntityNotFoundException("Shipper not found"));
+        ).orElseThrow(() -> new ResourceNotFoundException("Shipper not found"));
 
         if (this.bidRepo.findByAuctionIdAndShipperId(dto.auctionId(), dto.shipperId()).isPresent()) {
-            throw new IllegalStateException("Shipper has already submitted a bid for this auction");
+            throw new ResourceConflictException("Shipper has already submitted a bid for this auction");
         }
 
         this.validateBidRequest(dto, auction);
@@ -57,17 +59,17 @@ public class BidServiceImpl implements BidService {
     private void validateBidRequest(BidCreateRequestDto dto, Auction auction) {
 
         if (dto.requestedCapacity().signum() <= 0) {
-            throw new IllegalArgumentException("Requested capacity must be greater than zero");
+            throw new BadRequestException("Requested capacity must be greater than zero");
         }
 
         if (dto.requestedCapacity().compareTo(auction.getAvailableCapacity()) > 0) {
-            throw new IllegalArgumentException(
+            throw new BadRequestException(
                     "Requested capacity cannot exceed auction available capacity"
             );
         }
 
         if (dto.bidPrice().compareTo(auction.getMinimumBidPrice()) < 0) {
-            throw new IllegalArgumentException("Bid price must be at least the minimum bid price");
+            throw new BadRequestException("Bid price must be at least the minimum bid price");
         }
     }
 }

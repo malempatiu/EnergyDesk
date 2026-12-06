@@ -1,6 +1,7 @@
 package com.server.energydesk.network.service.impl;
 
-import com.server.energydesk.common.PaginationHelper;
+import com.server.energydesk.common.exception.ResourceNotFoundException;
+import com.server.energydesk.common.helpers.PaginationHelper;
 import com.server.energydesk.network.dto.NetworkPointCreateRequestDto;
 import com.server.energydesk.network.dto.NetworkPointDto;
 import com.server.energydesk.network.dto.NetworkPointsDto;
@@ -10,7 +11,6 @@ import com.server.energydesk.network.repo.NetworkPointRepository;
 import com.server.energydesk.network.service.NetworkPointService;
 import com.server.energydesk.operator.entity.Operator;
 import com.server.energydesk.operator.repo.OperatorRepository;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,6 +59,6 @@ public class NetworkPointServiceImpl implements NetworkPointService {
     }
 
     private Operator findOperator(UUID operatorId) {
-        return this.operatorRepo.findById(operatorId).orElseThrow(() -> new EntityNotFoundException("Operator not found!"));
+        return this.operatorRepo.findById(operatorId).orElseThrow(() -> new ResourceNotFoundException("Operator not found!"));
     }
 }
