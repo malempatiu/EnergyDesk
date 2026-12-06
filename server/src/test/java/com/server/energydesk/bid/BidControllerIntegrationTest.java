@@ -6,6 +6,8 @@ import com.server.energydesk.auction.entity.Auction;
 import com.server.energydesk.auction.entity.AuctionStatus;
 import com.server.energydesk.auction.repo.AuctionRepository;
 import com.server.energydesk.bid.dto.BidCreateRequestDto;
+import com.server.energydesk.bid.dto.BidUpdateRequestDto;
+import com.server.energydesk.bid.entity.Bid;
 import com.server.energydesk.bid.repo.BidRepository;
 import com.server.energydesk.network.NetworkPointTestData;
 import com.server.energydesk.network.entity.NetworkPoint;
@@ -270,6 +272,150 @@ class BidControllerIntegrationTest {
         }
     }
 
+    @Nested
+    @DisplayName("Update Bids")
+    class UpdateBids {
+        @Test
+        void shouldUpdateExistingBid() {
+            var bid = createBid();
+            var shipperId = bid.getShipper().getId();
+            var updatedCapacity = new BigDecimal("125.500");
+            var updatedPrice = new BigDecimal("3.7500");
+
+            var response = updateBid(bid.getId(), shipperId, updatedCapacity, updatedPrice);
+
+            assertThat(response).hasStatus(HttpStatus.OK);
+            var updatedBid = bidRepository.findById(bid.getId()).orElseThrow();
+            assertThat(updatedBid.getRequiredCapacity()).isEqualByComparingTo(updatedCapacity);
+            assertThat(updatedBid.getBidPrice()).isEqualByComparingTo(updatedPrice);
+        }
+
+        @Test
+        void shouldRejectUpdateWhenAuctionIsNotOpen() {
+            var bid = createBid();
+            var auction = auctionRepository.findById(bid.getAuction().getId()).orElseThrow();
+            auction.setAuctionStatus(AuctionStatus.CLOSED);
+            auctionRepository.saveAndFlush(auction);
+
+            var response = updateBid(
+                    bid.getId(), bid.getShipper().getId(), new BigDecimal("125.500"), new BigDecimal("3.7500")
+            );
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.CONFLICT)
+                    .bodyJson()
+                    .extractingPath("$.status").isEqualTo(409);
+            assertThat(bidRepository.findById(bid.getId()).orElseThrow().getRequiredCapacity())
+                    .isEqualByComparingTo(bid.getRequiredCapacity());
+        }
+
+        @Test
+        void shouldRejectUpdateWhenBidDoesNotExist() {
+            var shipper = createShipper();
+
+            var response = updateBid(
+                    UUID.randomUUID(), shipper.getId(), new BigDecimal("125.500"), new BigDecimal("3.7500")
+            );
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.NOT_FOUND)
+                    .bodyJson()
+                    .extractingPath("$.status").isEqualTo(404);
+            assertThat(bidRepository.count()).isZero();
+        }
+
+        @Test
+        void shouldRejectUpdateWhenShipperDoesNotOwnBid() {
+            var bid = createBid();
+            var otherShipper = createShipper();
+
+            var response = updateBid(
+                    bid.getId(), otherShipper.getId(), new BigDecimal("125.500"), new BigDecimal("3.7500")
+            );
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.CONFLICT)
+                    .bodyJson()
+                    .extractingPath("$.status").isEqualTo(409);
+            assertThat(bidRepository.count()).isEqualTo(1);
+        }
+
+        @Test
+        void shouldRejectUpdatedBidPriceBelowAuctionMinimum() {
+            var bid = createBid();
+
+            var response = updateBid(
+                    bid.getId(), bid.getShipper().getId(), new BigDecimal("125.500"), new BigDecimal("2.5674")
+            );
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.BAD_REQUEST)
+                    .bodyJson()
+                    .extractingPath("$.status").isEqualTo(400);
+            assertThat(bidRepository.findById(bid.getId()).orElseThrow().getBidPrice())
+                    .isEqualByComparingTo(bid.getBidPrice());
+        }
+
+        @Test
+        void shouldRejectUpdatedRequestedCapacityEqualToOrBelowZero() {
+            var bid = createBid();
+            var shipperId = bid.getShipper().getId();
+
+            var zeroCapacityResponse = updateBid(
+                    bid.getId(), shipperId, BigDecimal.ZERO, new BigDecimal("3.7500")
+            );
+            var negativeCapacityResponse = updateBid(
+                    bid.getId(), shipperId, new BigDecimal("-0.001"), new BigDecimal("3.7500")
+            );
+
+            assertThat(zeroCapacityResponse).hasStatus(HttpStatus.BAD_REQUEST);
+            assertThat(negativeCapacityResponse).hasStatus(HttpStatus.BAD_REQUEST);
+            assertThat(bidRepository.count()).isEqualTo(1);
+            assertThat(bidRepository.findById(bid.getId()).orElseThrow().getRequiredCapacity())
+                    .isEqualByComparingTo(bid.getRequiredCapacity());
+        }
+
+        @Test
+        void shouldKeepSubmittedAtUnchangedAfterUpdate() {
+            var bid = createBid();
+            var submittedAt = bid.getSubmittedAt();
+
+            var response = updateBid(
+                    bid.getId(), bid.getShipper().getId(), new BigDecimal("125.500"), new BigDecimal("3.7500")
+            );
+
+            assertThat(response).hasStatus(HttpStatus.OK);
+            assertThat(bidRepository.findById(bid.getId()).orElseThrow().getSubmittedAt()).isEqualTo(submittedAt);
+        }
+
+        @Test
+        void shouldChangeUpdatedAtAfterUpdate() throws InterruptedException {
+            var bid = createBid();
+            var updatedAt = bid.getUpdatedAt();
+            Thread.sleep(10);
+
+            var response = updateBid(
+                    bid.getId(), bid.getShipper().getId(), new BigDecimal("125.500"), new BigDecimal("3.7500")
+            );
+
+            assertThat(response).hasStatus(HttpStatus.OK);
+            assertThat(bidRepository.findById(bid.getId()).orElseThrow().getUpdatedAt()).isAfter(updatedAt);
+        }
+
+        @Test
+        void shouldNotCreateAnotherBidWhenUpdating() {
+            var bid = createBid();
+
+            var response = updateBid(
+                    bid.getId(), bid.getShipper().getId(), new BigDecimal("125.500"), new BigDecimal("3.7500")
+            );
+
+            assertThat(response).hasStatus(HttpStatus.OK);
+            assertThat(bidRepository.count()).isEqualTo(1);
+            assertThat(bidRepository.findById(bid.getId())).isPresent();
+        }
+    }
+
     private void assertAuctionStatusRejected(AuctionStatus status) {
         var auction = createAuction(status);
         var shipper = createShipper();
@@ -313,6 +459,13 @@ class BidControllerIntegrationTest {
         return shipperRepository.saveAndFlush(ShipperTestData.defaultShipper().build());
     }
 
+    private Bid createBid() {
+        var auction = createAuction(AuctionStatus.OPEN);
+        var shipper = createShipper();
+        assertThat(submitBid(auction.getId(), shipper.getId())).hasStatus(HttpStatus.CREATED);
+        return bidRepository.findByAuctionIdAndShipperId(auction.getId(), shipper.getId()).orElseThrow();
+    }
+
     private MockMvcTester.MockMvcRequestBuilder submitBid(UUID auctionId, UUID shipperId) {
         return submitBid(auctionId, shipperId, new BigDecimal("100.125"), new BigDecimal("3.5675"));
     }
@@ -331,6 +484,19 @@ class BidControllerIntegrationTest {
         );
         return mvc.post()
                 .uri("/api/v1/bids")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(jsonMapper.writeValueAsString(request));
+    }
+
+    private MockMvcTester.MockMvcRequestBuilder updateBid(
+            UUID bidId,
+            UUID shipperId,
+            BigDecimal requestedCapacity,
+            BigDecimal bidPrice
+    ) {
+        var request = new BidUpdateRequestDto(requestedCapacity, bidPrice);
+        return mvc.patch()
+                .uri("/api/v1/bids/" + bidId + "?shipperId=" + shipperId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(jsonMapper.writeValueAsString(request));
     }
