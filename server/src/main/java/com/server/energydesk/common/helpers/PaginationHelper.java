@@ -1,4 +1,4 @@
-package com.server.energydesk.common;
+package com.server.energydesk.common.helpers;
 
 import org.springframework.data.domain.PageRequest;
 

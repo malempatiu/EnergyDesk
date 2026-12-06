@@ -1,13 +1,13 @@
 package com.server.energydesk.operator.service.impl;
 
-import com.server.energydesk.common.PaginationHelper;
+import com.server.energydesk.common.exception.ResourceAlreadyExistsException;
+import com.server.energydesk.common.helpers.PaginationHelper;
 import com.server.energydesk.operator.dto.OperatorCreateRequestDto;
 import com.server.energydesk.operator.dto.OperatorDto;
 import com.server.energydesk.operator.dto.OperatorsDto;
 import com.server.energydesk.operator.entity.Operator;
 import com.server.energydesk.operator.repo.OperatorRepository;
 import com.server.energydesk.operator.service.OperatorService;
-import jakarta.persistence.EntityExistsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +23,7 @@ public class OperatorServiceImpl implements OperatorService {
     @Transactional
     public OperatorDto createOperator(OperatorCreateRequestDto operatorCreateRequestDto) {
         if (this.operatorRepo.findByEmail(operatorCreateRequestDto.email()).isPresent()) {
-            throw new EntityExistsException("Operator with email " + operatorCreateRequestDto.email() + " already exists");
+            throw new ResourceAlreadyExistsException("Operator with email " + operatorCreateRequestDto.email() + " already exists");
         }
         var operator = Operator
                 .builder()

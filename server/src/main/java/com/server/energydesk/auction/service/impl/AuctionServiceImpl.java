@@ -9,10 +9,10 @@ import com.server.energydesk.auction.entity.Auction;
 import com.server.energydesk.auction.entity.AuctionStatus;
 import com.server.energydesk.auction.repo.AuctionRepository;
 import com.server.energydesk.auction.service.AuctionService;
-import com.server.energydesk.common.PaginationHelper;
+import com.server.energydesk.common.exception.ResourceConflictException;
+import com.server.energydesk.common.exception.ResourceNotFoundException;
+import com.server.energydesk.common.helpers.PaginationHelper;
 import com.server.energydesk.network.repo.NetworkPointRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,9 +33,11 @@ public class AuctionServiceImpl implements AuctionService {
     @Override
     @Transactional
     public AuctionSummaryDto createAuction(AuctionCreateRequestDto dto) {
-        var networkPoint = this.networkPointRepo.findById(
-                dto.networkPointId()
-        ).orElseThrow(() -> new EntityNotFoundException("No NetworkPoint found for the given id: "+dto.networkPointId()));
+        var networkPoint = this.networkPointRepo
+                .findById(dto.networkPointId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No NetworkPoint found for the given id: "+dto.networkPointId()
+                ));
 
         this.validateNoOverlappingAuction(dto);
 
@@ -61,29 +63,29 @@ public class AuctionServiceImpl implements AuctionService {
     @Transactional
     public AuctionPublishDto publishAuction(UUID auctionId) {
         var auction = this.auctionRepo.findById(auctionId)
-                .orElseThrow(() -> new EntityNotFoundException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Auction not found for the given id: " + auctionId
                 ));
 
         if (auction.getAuctionStatus() != AuctionStatus.DRAFT) {
-            throw new IllegalStateException("Only draft auctions can be published.");
+            throw new ResourceConflictException("Only draft auctions can be published.");
         }
 
         var now = Instant.now();
         if (!auction.getClosingTime().isAfter(auction.getOpeningTime())) {
-            throw new IllegalStateException("Closing time must be after opening time.");
+            throw new ResourceConflictException("Closing time must be after opening time.");
         }
         if (!auction.getClosingTime().isAfter(now)) {
-            throw new IllegalStateException("Closing time must be in the future.");
+            throw new ResourceConflictException("Closing time must be in the future.");
         }
         if (!auction.getCapacityStartTime().isBefore(auction.getCapacityEndTime())) {
-            throw new IllegalStateException("Capacity start time must be before capacity end time.");
+            throw new ResourceConflictException("Capacity start time must be before capacity end time.");
         }
         if (auction.getAvailableCapacity().signum() <= 0) {
-            throw new IllegalStateException("Available capacity must be greater than zero.");
+            throw new ResourceConflictException("Available capacity must be greater than zero.");
         }
         if (auction.getMinimumBidPrice().signum() <= 0) {
-            throw new IllegalStateException("Minimum bid price must be greater than zero.");
+            throw new ResourceConflictException("Minimum bid price must be greater than zero.");
         }
         this.validateNoOverlappingAuction(
                 auction.getNetworkPoint().getId(),
@@ -112,7 +114,7 @@ public class AuctionServiceImpl implements AuctionService {
     @Transactional(readOnly = true)
     public AuctionDetailDto getAuction(UUID auctionId) {
         var auction = this.auctionRepo.findByIdWithNetworkPoint(auctionId)
-                .orElseThrow(() -> new EntityNotFoundException("Auction not found for the given id: " + auctionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Auction not found for the given id: " + auctionId));
         return AuctionDetailDto.from(auction);
     }
 
@@ -157,7 +159,7 @@ public class AuctionServiceImpl implements AuctionService {
                 AuctionStatus.DRAFT
         );
         if (isOverlapping) {
-            throw new IllegalStateException("An auction already exists for this network point and capacity period.");
+            throw new ResourceConflictException("An auction already exists for this network point and capacity period.");
         }
     }
 }
