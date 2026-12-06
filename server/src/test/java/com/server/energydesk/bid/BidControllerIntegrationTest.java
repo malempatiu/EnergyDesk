@@ -273,6 +273,44 @@ class BidControllerIntegrationTest {
     }
 
     @Nested
+    @DisplayName("Get Bids")
+    class GetBids {
+        @Test
+        void shouldReturnBidDetailsWhenBidExists() {
+            var bid = createBid();
+
+            var response = mvc.get()
+                    .uri("/api/v1/bids/{bidId}", bid.getId());
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.OK)
+                    .bodyJson()
+                    .satisfies(json -> {
+                        json.assertThat().extractingPath("$.id").isEqualTo(bid.getId().toString());
+                        json.assertThat().extractingPath("$.requiredCapacity").isEqualTo(100.125);
+                        json.assertThat().extractingPath("$.bidPrice").isEqualTo(3.5675);
+                        json.assertThat().extractingPath("$.submittedAt").isNotNull();
+                        json.assertThat().extractingPath("$.updatedAt").isNotNull();
+                        json.assertThat().extractingPath("$.auction.id")
+                                .isEqualTo(bid.getAuction().getId().toString());
+                        json.assertThat().extractingPath("$.shipper.id")
+                                .isEqualTo(bid.getShipper().getId().toString());
+                    });
+        }
+
+        @Test
+        void shouldReturnNotFoundWhenBidDoesNotExist() {
+            var response = mvc.get()
+                    .uri("/api/v1/bids/{bidId}", UUID.randomUUID());
+
+            assertThat(response)
+                    .hasStatus(HttpStatus.NOT_FOUND)
+                    .bodyJson()
+                    .extractingPath("$.status").isEqualTo(404);
+        }
+    }
+
+    @Nested
     @DisplayName("Update Bids")
     class UpdateBids {
         @Test

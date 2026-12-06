@@ -1,6 +1,7 @@
 package com.server.energydesk.bid.controller;
 
 import com.server.energydesk.bid.dto.BidCreateRequestDto;
+import com.server.energydesk.bid.dto.BidDetailDto;
 import com.server.energydesk.bid.dto.BidSummaryDto;
 import com.server.energydesk.bid.dto.BidUpdateRequestDto;
 import com.server.energydesk.bid.service.BidService;
@@ -24,6 +25,12 @@ public class BidController {
     public ResponseEntity<BidSummaryDto> createBid(@Valid @RequestBody BidCreateRequestDto bidCreateRequestDto) {
         var result = this.bidService.createBid(bidCreateRequestDto);
         return new ResponseEntity<>(result, HttpStatus.CREATED);
+    }
+
+    @GetMapping(path = "/{bidId}", version = "v1")
+    public ResponseEntity<BidDetailDto> getBid(@PathVariable UUID bidId) {
+        var result = this.bidService.getBid(bidId);
+        return new ResponseEntity<>(result, HttpStatus.OK);
     }
 
     @PatchMapping(path = "/{bidId}", version = "v1")

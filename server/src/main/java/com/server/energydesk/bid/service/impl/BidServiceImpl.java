@@ -4,6 +4,7 @@ import com.server.energydesk.auction.entity.Auction;
 import com.server.energydesk.auction.entity.AuctionStatus;
 import com.server.energydesk.auction.repo.AuctionRepository;
 import com.server.energydesk.bid.dto.BidCreateRequestDto;
+import com.server.energydesk.bid.dto.BidDetailDto;
 import com.server.energydesk.bid.dto.BidSummaryDto;
 import com.server.energydesk.bid.dto.BidUpdateRequestDto;
 import com.server.energydesk.bid.entity.Bid;
@@ -57,6 +58,14 @@ public class BidServiceImpl implements BidService {
 
         var result = this.bidRepo.save(bid);
         return BidSummaryDto.from(result);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BidDetailDto getBid(UUID id) {
+        var bid = this.bidRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Bid not found"));
+        return BidDetailDto.from(bid);
     }
 
     @Override
