@@ -42,8 +42,8 @@ public class BidController {
 
     @GetMapping(version = "v1")
     public ResponseEntity<BidsDto> getBids(
-            @RequestParam("page") Integer page,
-            @RequestParam("size") Integer size
+            @RequestParam(value = "page", required = false) Integer page,
+            @RequestParam(value = "size", required = false) Integer size
     ) {
         var result = this.bidService.getBids(page, size);
         return new ResponseEntity<>(result, HttpStatus.OK);
