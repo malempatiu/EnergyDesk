@@ -49,6 +49,9 @@ public class Bid {
     @Column(name = "created_at", nullable = false)
     private Instant updatedAt;
 
+    @Version
+    private Long version;
+
     @PrePersist
     protected void onCreate() {
         Instant now = Instant.now();
