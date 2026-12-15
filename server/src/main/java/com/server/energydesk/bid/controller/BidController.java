@@ -1,9 +1,6 @@
 package com.server.energydesk.bid.controller;
 
-import com.server.energydesk.bid.dto.BidCreateRequestDto;
-import com.server.energydesk.bid.dto.BidDetailDto;
-import com.server.energydesk.bid.dto.BidSummaryDto;
-import com.server.energydesk.bid.dto.BidUpdateRequestDto;
+import com.server.energydesk.bid.dto.*;
 import com.server.energydesk.bid.service.BidService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -40,6 +37,15 @@ public class BidController {
             @Valid @RequestBody BidUpdateRequestDto dto
     ) {
         var result = this.bidService.updateBid(bidId, shipperId, dto);
+        return new ResponseEntity<>(result, HttpStatus.OK);
+    }
+
+    @GetMapping(version = "v1")
+    public ResponseEntity<BidsDto> getBids(
+            @RequestParam(value = "page", required = false) Integer page,
+            @RequestParam(value = "size", required = false) Integer size
+    ) {
+        var result = this.bidService.getBids(page, size);
         return new ResponseEntity<>(result, HttpStatus.OK);
     }
 }

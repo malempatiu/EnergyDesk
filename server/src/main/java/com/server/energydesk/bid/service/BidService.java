@@ -1,9 +1,6 @@
 package com.server.energydesk.bid.service;
 
-import com.server.energydesk.bid.dto.BidCreateRequestDto;
-import com.server.energydesk.bid.dto.BidDetailDto;
-import com.server.energydesk.bid.dto.BidSummaryDto;
-import com.server.energydesk.bid.dto.BidUpdateRequestDto;
+import com.server.energydesk.bid.dto.*;
 
 import java.util.UUID;
 
@@ -15,4 +12,5 @@ public interface BidService {
            UUID shipperId,
            BidUpdateRequestDto dto
    );
+   BidsDto getBids(Integer page, Integer size);
 }
