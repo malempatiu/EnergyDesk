@@ -1,4 +1,4 @@
-package com.server.energydesk.network.entity;
+package com.server.energydesk.networkpoint.entity;
 
 public enum NetworkPointType {
     ENTRY,

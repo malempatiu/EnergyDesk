@@ -80,7 +80,7 @@ public class OperatorController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Invalid pagination parameters",
+                    description = "Invalid request data or validation failure",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = ErrorDto.class)

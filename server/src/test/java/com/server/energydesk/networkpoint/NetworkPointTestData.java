@@ -1,9 +1,9 @@
-package com.server.energydesk.network;
+package com.server.energydesk.networkpoint;
 
 import com.github.javafaker.Faker;
 import com.server.energydesk.FakerSingleton;
-import com.server.energydesk.network.entity.NetworkPoint;
-import com.server.energydesk.network.entity.NetworkPointType;
+import com.server.energydesk.networkpoint.entity.NetworkPoint;
+import com.server.energydesk.networkpoint.entity.NetworkPointType;
 
 import java.util.List;
 import java.util.Random;

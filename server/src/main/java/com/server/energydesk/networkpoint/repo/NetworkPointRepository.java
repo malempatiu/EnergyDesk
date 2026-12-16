@@ -1,6 +1,6 @@
-package com.server.energydesk.network.repo;
+package com.server.energydesk.networkpoint.repo;
 
-import com.server.energydesk.network.entity.NetworkPoint;
+import com.server.energydesk.networkpoint.entity.NetworkPoint;
 import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
