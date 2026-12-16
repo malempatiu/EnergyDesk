@@ -1,6 +1,6 @@
-package com.server.energydesk.network.dto;
+package com.server.energydesk.networkpoint.dto;
 
-import com.server.energydesk.network.entity.NetworkPoint;
+import com.server.energydesk.networkpoint.entity.NetworkPoint;
 import com.server.energydesk.operator.dto.OperatorDto;
 import com.server.energydesk.operator.entity.Operator;
 import io.swagger.v3.oas.annotations.media.Schema;

@@ -1,14 +1,14 @@
-package com.server.energydesk.network.service.impl;
+package com.server.energydesk.networkpoint.service.impl;
 
 import com.server.energydesk.common.exception.ResourceNotFoundException;
 import com.server.energydesk.common.helpers.PaginationHelper;
-import com.server.energydesk.network.dto.NetworkPointCreateRequestDto;
-import com.server.energydesk.network.dto.NetworkPointDto;
-import com.server.energydesk.network.dto.NetworkPointsDto;
-import com.server.energydesk.network.dto.OperatorNetworkPointsDto;
-import com.server.energydesk.network.entity.NetworkPoint;
-import com.server.energydesk.network.repo.NetworkPointRepository;
-import com.server.energydesk.network.service.NetworkPointService;
+import com.server.energydesk.networkpoint.dto.NetworkPointCreateRequestDto;
+import com.server.energydesk.networkpoint.dto.NetworkPointDto;
+import com.server.energydesk.networkpoint.dto.NetworkPointsDto;
+import com.server.energydesk.networkpoint.dto.OperatorNetworkPointsDto;
+import com.server.energydesk.networkpoint.entity.NetworkPoint;
+import com.server.energydesk.networkpoint.repo.NetworkPointRepository;
+import com.server.energydesk.networkpoint.service.NetworkPointService;
 import com.server.energydesk.operator.entity.Operator;
 import com.server.energydesk.operator.repo.OperatorRepository;
 import org.springframework.stereotype.Service;

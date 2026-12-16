@@ -1,6 +1,6 @@
-package com.server.energydesk.network.dto;
+package com.server.energydesk.networkpoint.dto;
 
-import com.server.energydesk.network.entity.NetworkPoint;
+import com.server.energydesk.networkpoint.entity.NetworkPoint;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.data.domain.Page;
 

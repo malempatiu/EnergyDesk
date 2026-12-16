@@ -1,7 +1,7 @@
-package com.server.energydesk.network;
+package com.server.energydesk.networkpoint;
 
 import com.server.energydesk.TestContainersConfig;
-import com.server.energydesk.network.repo.NetworkPointRepository;
+import com.server.energydesk.networkpoint.repo.NetworkPointRepository;
 import com.server.energydesk.operator.repo.OperatorRepository;
 import com.server.energydesk.operator.OperatorTestData;
 import org.junit.jupiter.api.Test;

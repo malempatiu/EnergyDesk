@@ -12,7 +12,7 @@ import com.server.energydesk.auction.service.AuctionService;
 import com.server.energydesk.common.exception.ResourceConflictException;
 import com.server.energydesk.common.exception.ResourceNotFoundException;
 import com.server.energydesk.common.helpers.PaginationHelper;
-import com.server.energydesk.network.repo.NetworkPointRepository;
+import com.server.energydesk.networkpoint.repo.NetworkPointRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

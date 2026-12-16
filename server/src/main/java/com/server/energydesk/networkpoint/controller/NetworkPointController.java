@@ -1,11 +1,11 @@
-package com.server.energydesk.network.controller;
+package com.server.energydesk.networkpoint.controller;
 
 import com.server.energydesk.common.exception.dto.ErrorDto;
-import com.server.energydesk.network.dto.NetworkPointCreateRequestDto;
-import com.server.energydesk.network.dto.NetworkPointDto;
-import com.server.energydesk.network.dto.NetworkPointsDto;
-import com.server.energydesk.network.dto.OperatorNetworkPointsDto;
-import com.server.energydesk.network.service.NetworkPointService;
+import com.server.energydesk.networkpoint.dto.NetworkPointCreateRequestDto;
+import com.server.energydesk.networkpoint.dto.NetworkPointDto;
+import com.server.energydesk.networkpoint.dto.NetworkPointsDto;
+import com.server.energydesk.networkpoint.dto.OperatorNetworkPointsDto;
+import com.server.energydesk.networkpoint.service.NetworkPointService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -22,7 +22,7 @@ import java.util.UUID;
 
 @RestController
 @Tag(
-    name = "Network",
+    name = "Network Point",
     description = "Operations for network points operated at gas entry and exit locations"
 )
 public class NetworkPointController {

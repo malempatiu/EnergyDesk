@@ -1,7 +1,7 @@
 package com.server.energydesk.auction.dto;
 
-import com.server.energydesk.network.entity.NetworkPoint;
-import com.server.energydesk.network.entity.NetworkPointType;
+import com.server.energydesk.networkpoint.entity.NetworkPoint;
+import com.server.energydesk.networkpoint.entity.NetworkPointType;
 
 import java.time.Instant;
 import java.util.UUID;

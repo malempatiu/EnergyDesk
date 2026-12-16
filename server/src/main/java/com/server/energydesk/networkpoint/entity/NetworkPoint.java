@@ -1,4 +1,4 @@
-package com.server.energydesk.network.entity;
+package com.server.energydesk.networkpoint.entity;
 
 import com.server.energydesk.auction.entity.Auction;
 import com.server.energydesk.operator.entity.Operator;

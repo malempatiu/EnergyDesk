@@ -1,6 +1,6 @@
-package com.server.energydesk.network.dto;
+package com.server.energydesk.networkpoint.dto;
 
-import com.server.energydesk.network.entity.NetworkPointType;
+import com.server.energydesk.networkpoint.entity.NetworkPointType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
