@@ -4,7 +4,7 @@
 
 EnergyDesk is a backend platform for modeling gas transportation capacity auctions. It is designed around the operations of a Transmission System Operator (TSO) and the market participants that request capacity.
 
-An operator publishes capacity at a network entry or exit point for a defined booking period. Shippers submit bids during an auction's bidding window. Closing an auction ends the bidding period; allocation, settlement, and actual gas-flow operations are separate concepts and are not implemented in this repository.
+An operator publishes capacity at a network entry or exit point for a defined booking period. Shippers submit bids during an auction's bidding window. Closing an auction ends the bidding period. Allocation, settlement, and actual gas-flow operations are separate concepts and are not implemented in this repository.
 
 **Users modeled by the application**
 
@@ -108,96 +108,11 @@ Each domain generally separates:
 
 Service mutations use `@Transactional`; read operations use `@Transactional(readOnly = true)` where declared. The database model is maintained by Hibernate with `spring.jpa.hibernate.ddl-auto=update`. This repository contains no Flyway migrations, migration runner dependency, or separate schema setup scripts.
 
-```mermaid
-flowchart LR
-    Client["API client / Swagger UI"]
-
-    subgraph SpringBoot["EnergyDesk Spring Boot application"]
-        Controllers["Controllers\nOperators, Shippers, Network Points,\nAuctions, Bids"]
-        Validation["Bean Validation\nAuction period validator"]
-        Services["Domain Services\nRules and transactions"]
-        Repositories["Spring Data JPA Repositories"]
-        Scheduler["Auction status scheduler\nfixed rate: 5 seconds"]
-        Exceptions["Global exception handler"]
-
-        Controllers --> Validation
-        Controllers --> Services
-        Services --> Repositories
-        Scheduler --> Services
-        Services --> Exceptions
-    end
-
-    Database[("PostgreSQL")]
-
-    Client --> Controllers
-    Repositories --> Database
-```
-
 ## Database Model
 
 The JPA entities create or update these tables: `operators`, `network_points`, `auctions`, `bids`, and `shippers`. Hibernate uses the configured `ddl-auto=update` setting rather than Flyway migrations.
 
-```mermaid
-erDiagram
-    OPERATORS {
-        uuid id PK
-        varchar company_name
-        varchar email UK
-        varchar address
-        varchar phone
-        timestamp created_at
-    }
-
-    NETWORK_POINTS {
-        uuid id PK
-        varchar name
-        varchar country
-        varchar flow_unit
-        varchar type_of_gas
-        varchar point_type
-        uuid operator_id FK
-        timestamp created_at
-    }
-
-    AUCTIONS {
-        uuid id PK
-        varchar title
-        numeric available_capacity
-        numeric minimum_bid_price
-        timestamp opening_time
-        timestamp closing_time
-        timestamp capacity_start_time
-        timestamp capacity_end_time
-        varchar auction_status
-        uuid network_point_id FK
-        timestamp created_at
-    }
-
-    SHIPPERS {
-        uuid id PK
-        varchar company_name
-        varchar email UK
-        varchar address
-        varchar phone
-        timestamp created_at
-    }
-
-    BIDS {
-        uuid id PK
-        uuid auction_id FK
-        uuid shipper_id FK
-        numeric required_capacity
-        numeric bid_price
-        timestamp submitted_at
-        timestamp updated_at
-        bigint version
-    }
-
-    OPERATORS ||--o{ NETWORK_POINTS : owns
-    NETWORK_POINTS ||--o{ AUCTIONS : has
-    AUCTIONS ||--o{ BIDS : receives
-    SHIPPERS ||--o{ BIDS : submits
-```
+<img width="3304" height="2176" alt="image" src="https://github.com/user-attachments/assets/42263ae2-6a2b-4abc-a6e2-79c0c3a487a4" />
 
 The bid table has a unique constraint on `(auction_id, shipper_id)`. 
 
