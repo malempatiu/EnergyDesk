@@ -1,8 +1,13 @@
 services:
   app:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
     ports:
       - "8080:8080"
+    volumes:
+      - .:/app
+      - maven_cache:/root/.m2
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/energydesk
       DB_USERNAME: ${DB_USERNAME}
@@ -27,3 +32,4 @@ services:
 
 volumes:
   postgres_data:
+  maven_cache:
