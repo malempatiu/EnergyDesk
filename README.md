@@ -4,9 +4,12 @@
 
 EnergyDesk is a Java backend for modeling capacity auctions in a gas transportation market. Operators manage network points and create auctions, shippers submit bids, and the system tracks auction and bid state through a REST API.
 
-Network points represent ENTRY or EXIT locations. An auction has a bidding period, a separate capacity booking period, and a fixed amount of available capacity. The bidding period determines when bids may be submitted; auction allocation and physical gas flow are not implemented.
+Network points represent ENTRY or EXIT locations. An auction has a bidding period, a separate capacity booking period, and a fixed amount of available capacity. The bidding period determines when bids may be submitted. Auction allocation and physical gas flow are not implemented.
 
-## Core Architecture
+## Domain modelling and High level Architecture
+
+<img width="1652" height="1088" alt="EnergyDesk" src="https://github.com/user-attachments/assets/68aa8b63-daf2-4667-a423-3e15d0dfc6ea" />
+
 
 EnergyDesk is a modular monolith with a single Spring Boot application organized by business domain. Controllers delegate to transactional services, repositories provide JPA persistence, and domain modules share common exception and pagination utilities.
 
@@ -75,7 +78,6 @@ flowchart LR
 - Bean Validation, JPA database constraints, centralized exception responses, and optimistic locking for concurrent bid updates.
 - OpenAPI 3 documentation for the REST API.
 
-The `AuctionStatus` enum also contains `ALLOCATED`, but no allocation workflow currently assigns it.
 
 ## Technology Stack
 
@@ -90,7 +92,7 @@ The `AuctionStatus` enum also contains `ALLOCATED`, but no allocation workflow c
 | JUnit Jupiter / Spring Test | Integration tests |
 | Testcontainers | PostgreSQL-backed integration testing |
 
-The project does not include Flyway; Hibernate uses `spring.jpa.hibernate.ddl-auto=update`.
+Hibernate uses `spring.jpa.hibernate.ddl-auto=update`.
 
 ## Getting Started
 
@@ -127,7 +129,7 @@ Stop and remove the containers:
 docker compose down
 ```
 
-The Compose services expose the API on port `8080` and PostgreSQL 16 on the internal Compose network.
+The Compose services expose the API on port `8080` and PostgreSQL 15 on the internal Compose network.
 
 ### Start with Maven
 
@@ -165,13 +167,13 @@ Run the test suite from `server/`:
 ./mvnw test
 ```
 
-Tests use Spring integration-test infrastructure and Testcontainers; Docker must be available. The test configuration starts a PostgreSQL 15 Alpine container.
+Tests use Spring integration-test infrastructure and Testcontainers (Docker must be available). The test configuration starts a PostgreSQL 15 Alpine container.
 
 Important scenarios include auction creation and lifecycle transitions, bid validation and ownership checks, database persistence and constraints, and concurrent bid updates that verify JPA optimistic locking prevents lost updates.
 
 ## Current Scope and Limitations
 
 - Auction allocation and allocation results are not implemented.
-- Authentication and authorization are not implemented; bid updates currently receive `shipperId` as a request parameter.
+- Authentication and authorization are not implemented (bid updates currently receive `shipperId` as a request parameter).
 - Physical gas nominations and flow processing are not implemented.
 - There is no frontend application.
