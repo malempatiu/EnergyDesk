@@ -1,11 +1,14 @@
 package com.server.energydesk.auction.entity;
 
+import com.server.energydesk.bid.entity.Bid;
 import com.server.energydesk.networkpoint.entity.NetworkPoint;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -54,6 +57,9 @@ public class Auction {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name="network_point_id", nullable=false)
     private NetworkPoint networkPoint;
+
+    @OneToMany(mappedBy = "auction", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Bid> bids = new ArrayList<>();
 
     @PrePersist
     void prePersist() {

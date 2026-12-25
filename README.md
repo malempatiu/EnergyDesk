@@ -2,248 +2,130 @@
 
 ## Project Overview
 
-EnergyDesk is a backend platform for modeling gas transportation capacity auctions. It is designed around the operations of a Transmission System Operator (TSO) and the market participants that request capacity.
+EnergyDesk is a Java backend for modeling capacity auctions in a gas transportation market. Operators manage network points and create auctions, shippers submit bids, and the system tracks auction and bid state through a REST API.
 
-An operator publishes capacity at a network entry or exit point for a defined booking period. Shippers submit bids during an auction's bidding window. Closing an auction ends the bidding period. Allocation, settlement, and actual gas-flow operations are separate concepts and are not implemented in this repository.
+Network points represent ENTRY or EXIT locations. An auction has a bidding period, a separate capacity booking period, and a fixed amount of available capacity. The bidding period determines when bids may be submitted; auction allocation and physical gas flow are not implemented.
 
-**Users modeled by the application**
+## Core Architecture
 
-- **Operators / TSOs** register company information, own network points, and create capacity auctions.
-- **Shippers** register company information and submit or update bids for open auctions.
+EnergyDesk is a modular monolith with a single Spring Boot application organized by business domain. Controllers delegate to transactional services, repositories provide JPA persistence, and domain modules share common exception and pagination utilities.
 
-**Booking vs. physical flow:** a successful capacity booking grants a right to use network capacity during `capacityStartTime` to `capacityEndTime`. It does not represent or execute physical gas nominations or gas flow.
+```mermaid
+flowchart LR
+    Client --> Controllers
+    Controllers --> Services
+    Services --> Repositories
+    Repositories --> PostgreSQL
+    Scheduler --> Services
+```
 
 ## Key Features
 
-### Implemented
+- Operator and shipper management with paginated retrieval.
+- Network point management for operator-owned ENTRY and EXIT points.
+- Auction draft creation and publication as `DRAFT`, `SCHEDULED`, or `OPEN`.
+- Scheduled transitions every five seconds from `SCHEDULED` to `OPEN`, then `OPEN` to `CLOSED`.
+- Bid submission and updates only while the associated auction is `OPEN`.
+- Bean Validation, JPA database constraints, centralized exception responses, and optimistic locking for concurrent bid updates.
+- OpenAPI 3 documentation for the REST API.
 
-- **Operator management** - register operators and retrieve them with server-side pagination.
-- **Shipper management** - register shippers with unique email addresses and retrieve them with pagination.
-- **Network point management** - create ENTRY or EXIT network points owned by an operator and list points globally or for one operator.
-- **Auction draft management** - create drafts for an existing network point, validate bidding and capacity periods, and reject overlapping booking periods.
-- **Auction publication and lifecycle** - publish drafts as `SCHEDULED` or `OPEN`, list/filter auctions by status, and retrieve auction details.
-- **Automatic auction status transitions** - move scheduled auctions to `OPEN` and open auctions to `CLOSED` every five seconds.
-- **Bid submission** - submit one bid per shipper per open auction and validate it against auction limits.
-- **Bid updates** - replace the requested capacity and price on an existing bid while the auction remains open.
-- **Bid retrieval** - retrieve one bid or a paginated list of bids.
-- **Validation** - use Bean Validation constraints and a class-level auction-period validator for request data.
-- **Centralized exception handling** - return consistent JSON error responses for validation, missing resources, conflicts, integrity violations, bad requests, and optimistic locking failures.
-- **Optimistic locking** - use a JPA `@Version` field on bids to prevent concurrent updates from silently overwriting one another.
-- **OpenAPI documentation** - expose Swagger UI and a generated OpenAPI document with operation and schema descriptions.
-
-No frontend application is included.
-
-## Auction Lifecycle
-
-The implementation defines these statuses:
-
-| Status | Meaning |
-| --- | --- |
-| `DRAFT` | Created but not published. |
-| `SCHEDULED` | Published; opening time is in the future. |
-| `OPEN` | Bids may be created or updated. |
-| `CLOSED` | The closing time has arrived and bid modifications are rejected. |
-| `ALLOCATED` | Defined in the status enum, but no allocation operation or transition currently sets this status. |
-
-The auction lifecycle currently implemented is:
-
-- Publishing a draft with an opening time in the future sets `SCHEDULED`; publishing with an opening time already reached sets `OPEN`.
-- The scheduler executes `AuctionStatusScheduler.updateAuctionStatuses()` every **5,000 ms (5 seconds)**.
-- Scheduled auctions whose `openingTime <= now` become `OPEN`.
-- Open auctions whose `closingTime <= now` become `CLOSED`.
-
-There are three distinct periods:
-
-1. **Bidding period:** `openingTime` to `closingTime`.
-2. **Allocation:** the process that would decide which bids receive capacity after closing. It is not implemented.
-3. **Capacity booking period:** `capacityStartTime` to `capacityEndTime`, beginning after the bidding window closes. Allocated capacity would be usable during this period, but allocation results do not exist yet.
-
-## Bid Rules
-
-- A shipper may submit **only one bid per auction**. This is enforced by an application lookup and a database unique constraint on `(auction_id, shipper_id)`.
-- The same shipper may bid on different auctions.
-- A bid can be updated only while its auction is `OPEN`.
-- Updates require the supplied `shipperId` to match the bid owner. This identifier is currently passed as a request parameter; authentication does not derive it.
-- Requested capacity must be greater than zero.
-- Requested capacity must not exceed the auction's `availableCapacity`.
-- There is no restriction preventing the sum of requested capacity across all bids from exceeding auction capacity.
-- The bid price must be greater than zero and at least the auction's `minimumBidPrice`.
-- A bid may have up to 12 integer digits and 3 decimal places for requested capacity.
-- A bid price may have up to 12 integer digits and 4 decimal places.
-- The submitted timestamp does not change during an update; the update timestamp is refreshed.
-- The bid entity uses JPA optimistic locking through `@Version`. Concurrent updates can produce `ObjectOptimisticLockingFailureException`, which is returned as HTTP 409.
-
-**Allocation is not implemented.** Closing an auction does not rank bids, reserve capacity, calculate allocation results, or create booking/settlement records.
+The `AuctionStatus` enum also contains `ALLOCATED`, but no allocation workflow currently assigns it.
 
 ## Technology Stack
 
-| Technology | Confirmed use |
+| Technology | Use |
 | --- | --- |
-| Java | 21 |
-| Spring Boot | 4.1.2 |
-| Spring Web MVC | REST controllers and API version path segments |
-| Spring Data JPA / Hibernate | Repositories, entities, transactions, and optimistic locking |
+| Java 21 | Application runtime and Docker images |
+| Spring Boot 4.1.2 | REST application, scheduling, transactions, and configuration |
+| Spring Data JPA / Hibernate | Persistence and database constraints |
 | PostgreSQL | Runtime database |
-| Maven | Build and test runner; Maven Wrapper is included |
-| Flyway | **Not included**: no Flyway dependency or migration files are present |
-| Springdoc OpenAPI | `springdoc-openapi-starter-webmvc-ui` 3.3.0 |
-| Bean Validation / Hibernate Validator | Request validation |
-| Lombok | Entity, DTO-adjacent, and service boilerplate |
-| JUnit Jupiter | Test framework |
-| Spring Boot test starters | Integration and MVC testing |
-| Testcontainers | PostgreSQL 15 Alpine integration-test database |
-| JavaFaker | Test data generation |
+| Maven Wrapper | Build and test execution |
+| Springdoc OpenAPI 3.3.0 | Swagger UI and generated API documentation |
+| JUnit Jupiter / Spring Test | Integration tests |
+| Testcontainers | PostgreSQL-backed integration testing |
 
-## Architecture
-
-The application is a **modular monolith**: one Spring Boot executable, organized by business domain into `auction`, `bid`, `operator`, `shipper`, and `networkpoint` packages, with shared exception and pagination utilities.
-
-Each domain generally separates:
-
-- **Controller** - maps versioned REST requests and exposes OpenAPI metadata.
-- **Service interface/implementation** - owns business rules and transaction boundaries.
-- **Repository** - Spring Data JPA queries and persistence operations.
-- **Entity** - JPA persistence model.
-- **DTO** - validation-bearing request records and response models.
-
-Service mutations use `@Transactional`; read operations use `@Transactional(readOnly = true)` where declared. The database model is maintained by Hibernate with `spring.jpa.hibernate.ddl-auto=update`. This repository contains no Flyway migrations, migration runner dependency, or separate schema setup scripts.
-
-## Database Model
-
-The JPA entities create or update these tables: `operators`, `network_points`, `auctions`, `bids`, and `shippers`. Hibernate uses the configured `ddl-auto=update` setting rather than Flyway migrations.
-
-<img width="3304" height="2176" alt="image" src="https://github.com/user-attachments/assets/42263ae2-6a2b-4abc-a6e2-79c0c3a487a4" />
-
-The bid table has a unique constraint on `(auction_id, shipper_id)`. 
-
-## API Documentation
-
-When the application is running locally on port `8080`:
-
-- **Swagger UI:** http://localhost:8080/api-docs-ui.html
-- **OpenAPI JSON:** http://localhost:8080/v1/api-docs
-
-The API uses versioned paths beginning with `/api/v1/...`.
-
-| Resource group | Purpose |
-| --- | --- |
-| Operators | Register and retrieve operators. |
-| Network Points | Create points for operators and list global or operator-owned points. |
-| Auctions | Create drafts, publish, retrieve, list, filter, and schedule lifecycle transitions. |
-| Bids | Create, retrieve, update, and list bids. |
-| Shippers | Register and retrieve shippers. |
-
-Swagger UI is generated from controller mappings and OpenAPI annotations in the source code.
+The project does not include Flyway; Hibernate uses `spring.jpa.hibernate.ddl-auto=update`.
 
 ## Getting Started
 
 ### Prerequisites
 
 - Java 21
-- Maven-compatible environment, or use the included Maven Wrapper
-- PostgreSQL
-- Docker, if running the Testcontainers-backed test suite
+- Docker and Docker Compose
+- Maven Wrapper or a local Maven installation
 
-### Clone and enter the repository
+### Configure the environment
 
-```bash
-git clone <repository-url>
-cd EnergyDesk/server
+Create or update `server/.env` with PostgreSQL credentials:
+
+```dotenv
+DB_USERNAME=<database-user>
+DB_PASSWORD=<database-password>
 ```
 
-The Spring Boot module is under `server/`.
+Docker Compose supplies `DB_URL` and PostgreSQL database settings to the application. The application also expects `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` from the environment when run with Maven.
 
-### Set up PostgreSQL
+Do not commit real credentials.
 
-Create a PostgreSQL database and a database user for the application. The application does not create a PostgreSQL server or database; supply connection details through environment variables.
+### Start with Docker Compose
 
-Example local shell variables only (replace placeholders):
+From `server/`:
 
 ```bash
-export DB_URL='jdbc:postgresql://localhost:5432/<database-name>'
-export DB_USER_NAME='<database-user>'
+docker compose up --build
+```
+
+Stop and remove the containers:
+
+```bash
+docker compose down
+```
+
+The Compose services expose the API on port `8080` and PostgreSQL 16 on the internal Compose network.
+
+### Start with Maven
+
+From `server/`:
+
+```bash
+export DB_URL='jdbc:postgresql://localhost:5432/energydesk'
+export DB_USERNAME='<database-user>'
 export DB_PASSWORD='<database-password>'
-```
-
-Do not use real credentials in source control or documentation.
-
-The JPA setting `spring.jpa.hibernate.ddl-auto=update` creates or updates tables for entities at startup. No Flyway migration command is required or available because Flyway is not configured.
-
-### Start the application
-
-```bash
-cd server
 ./mvnw spring-boot:run
 ```
 
-On Windows:
+On Windows, set the same `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` variables before running `mvnw.cmd spring-boot:run`.
 
-```powershell
-cd server
-.\mvnw.cmd spring-boot:run
-```
+## API Documentation
 
-The application listens on Spring Boot's default port, `8080`, unless overridden externally.
+When the application is running locally:
 
-## Configuration
+- Swagger UI: http://localhost:8080/api-docs-ui.html
+- OpenAPI JSON: http://localhost:8080/v1/api-docs
 
-The application currently uses `server/src/main/resources/application.properties`.
+The API uses versioned paths under `/api/v1/`:
 
-| Property or variable | Current use |
-| --- | --- |
-| `spring.application.name` | Set to `server`. |
-| `DB_URL` | PostgreSQL JDBC URL used by `spring.datasource.url`. |
-| `DB_USER_NAME` | PostgreSQL username used by `spring.datasource.username`. |
-| `DB_PASSWORD` | PostgreSQL password used by `spring.datasource.password`. |
-| `spring.jpa.hibernate.ddl-auto` | Set to `update`. |
-| `spring.jpa.show-sql` | Set to `true`. |
-| `spring.jpa.properties.hibernate.format_sql` | Set to `true`. |
-| `spring.mvc.apiversion.use.path-segment` | Set to `1` for path-segment API version handling. |
-| `springdoc.api-docs.path` | Set to `/v1/api-docs`. |
-| `springdoc.swagger-ui.path` | Set to `/api-docs-ui.html`. |
-| `springdoc.writer-with-default-pretty-printer` | Enables pretty-printed OpenAPI JSON. |
-| `springdoc.swagger-ui.try-it-out-enabled` | Enables Swagger UI request execution. |
-| `springdoc.swagger-ui.disable-swagger-default-url` | Uses the configured project OpenAPI URL. |
-
-The scheduler interval is fixed in `AuctionStatusScheduler` at `5000` milliseconds. It is not configurable through an application property.
+- **Operators** - register and list operators.
+- **Network Points** - create operator-owned points and list them globally or by operator.
+- **Auctions** - create, publish, retrieve, and list auctions.
+- **Bids** - submit, retrieve, update, and list bids.
+- **Shippers** - register and list shippers.
 
 ## Testing
 
-Run the complete test suite from the module directory:
+Run the test suite from `server/`:
 
 ```bash
-cd server
 ./mvnw test
 ```
 
-Tests use Spring Boot integration-test infrastructure and Testcontainers. The test configuration starts PostgreSQL `postgres:15-alpine`, so Docker must be available for test execution.
+Tests use Spring integration-test infrastructure and Testcontainers; Docker must be available. The test configuration starts a PostgreSQL 15 Alpine container.
 
-Confirmed coverage includes:
+Important scenarios include auction creation and lifecycle transitions, bid validation and ownership checks, database persistence and constraints, and concurrent bid updates that verify JPA optimistic locking prevents lost updates.
 
-- Operator and shipper creation, validation, duplicate email handling, and repository persistence.
-- Network-point validation and global/operator-owned pagination.
-- Auction creation, period validation, overlap detection, pagination, status filtering, and publication.
-- Auction transitions from `SCHEDULED` to `OPEN` to `CLOSED`.
-- Bid creation for open auctions and rejection for draft, scheduled, closed, allocated, missing, or duplicate cases.
-- Minimum price, zero/negative values, decimal precision, and available-capacity validation.
-- Bid updates, ownership checks, update timestamps, and prevention of duplicate bid creation.
-- Bid pagination and detail retrieval.
-- Concurrent bid updates and optimistic-lock conflict behavior.
+## Current Scope and Limitations
 
-## Current Limitations and Future Improvements
-
-These capabilities are not implemented in the current codebase:
-
-- **Auction allocation engine** - there is no ranking or capacity-allocation algorithm.
-- **Allocation results and settlement** - no winner records, allocated capacity, invoices, or settlement workflow exist.
-- **Authentication and authorization** - shipper identity is supplied by `shipperId` in a request parameter, and no security framework is configured.
-- **Physical nominations and gas flow** - network points and capacity periods are modeled, but nominations and real/operational flow are absent.
-- **Frontend application** - the repository provides a REST backend only.
-- **Explicit schema migrations** - Flyway is absent; database schema changes depend on Hibernate `ddl-auto=update`.
-- **Production infrastructure** - no deployment manifests, containers, CI/CD configuration, or production hardening are included.
-
-The `ALLOCATED` enum value is reserved in the model but no implemented workflow assigns it.
-
-## Project Status
-
-EnergyDesk is a working educational REST backend covering operator, shipper, network-point, auction, and bid data models with lifecycle scheduling and bid validation. It is suitable for learning and local demonstration, not yet as a production energy-market platform: allocation, authentication, physical-gas operations, migration tooling, frontend support, and production infrastructure are not implemented.
+- Auction allocation and allocation results are not implemented.
+- Authentication and authorization are not implemented; bid updates currently receive `shipperId` as a request parameter.
+- Physical gas nominations and flow processing are not implemented.
+- There is no frontend application.

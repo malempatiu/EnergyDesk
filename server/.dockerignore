@@ -1,0 +1,7 @@
+.idea
+.git
+.vscode
+*.iml
+target/*
+!target/*.jar
+.gitattributes

@@ -1,9 +1,12 @@
 package com.server.energydesk.shipper.entity;
 
+import com.server.energydesk.bid.entity.Bid;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -32,6 +35,9 @@ public class Shipper {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+    @OneToMany(mappedBy = "shipper", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Bid> bids = new ArrayList<>();
 
     @PrePersist
     void prePersist() {
