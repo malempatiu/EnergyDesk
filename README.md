@@ -12,11 +12,57 @@ EnergyDesk is a modular monolith with a single Spring Boot application organized
 
 ```mermaid
 flowchart LR
-    Client --> Controllers
-    Controllers --> Services
-    Services --> Repositories
-    Repositories --> PostgreSQL
-    Scheduler --> Services
+    subgraph People["API clients"]
+        Operator["Operators"]
+        Shipper["Shippers"]
+    end
+
+    subgraph App["EnergyDesk · Spring Boot"]
+        direction LR
+        API["REST API<br/>Spring MVC controllers"]
+        Docs["OpenAPI / Swagger UI"]
+
+        subgraph Domains["Business modules"]
+            direction TB
+            Auction["Auction"]
+            Bid["Bid"]
+            NetworkPoint["Network point"]
+            Parties["Operator · Shipper"]
+        end
+
+        Shared["Shared concerns<br/>validation · errors · pagination"]
+        Repositories["Spring Data JPA repositories"]
+        Scheduler["Auction lifecycle scheduler"]
+    end
+
+    Database[("PostgreSQL")]
+
+    Operator --> API
+    Shipper --> API
+    API --> Auction
+    API --> Bid
+    API --> NetworkPoint
+    API --> Parties
+    Auction --> Repositories
+    Bid --> Repositories
+    NetworkPoint --> Repositories
+    Parties --> Repositories
+    Repositories --> Database
+    Scheduler -->|"scheduled status transitions"| Auction
+    Docs -. "documents" .-> API
+    Shared -. "supports" .-> API
+    Shared -. "supports" .-> Domains
+
+    classDef client fill:#f2f5f7,stroke:#8796a2,color:#263640,stroke-width:1px
+    classDef api fill:#e7eef4,stroke:#58758a,color:#243b4a,stroke-width:1px
+    classDef domain fill:#e8f0e9,stroke:#6b836f,color:#2c4030,stroke-width:1px
+    classDef shared fill:#f5f0e5,stroke:#a18a58,color:#493d26,stroke-width:1px
+    classDef persistence fill:#eeedf5,stroke:#797698,color:#36354b,stroke-width:1px
+    class Operator,Shipper client
+    class API,Docs api
+    class Auction,Bid,NetworkPoint,Parties domain
+    class Shared,Scheduler shared
+    class Repositories,Database persistence
 ```
 
 ## Key Features
