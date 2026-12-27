@@ -1,0 +1,7 @@
+dist
+package-lock.json
+.claude
+.mcp.json
+.playwright-mcp
+context
+AGENTS.md

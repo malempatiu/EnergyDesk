@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Roboto', ui-sans-serif, system-ui, sans-serif;
+  --color-page: #f9f9f9;
+  --color-ink: #0e1039;
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-ink;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      @apply bg-ink text-white;
+    }
+  }
+}
