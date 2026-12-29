@@ -1,10 +1,12 @@
 import { Activity, AlertTriangle } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router';
+import { useOperatorCountQuery } from '../../features/operators/queries';
 
 interface NavItem {
   to: string;
   label: string;
   end?: boolean;
+  countKey?: 'operators';
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -12,11 +14,16 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/auctions', label: 'Auctions' },
   { to: '/bids', label: 'Bids' },
   { to: '/shippers', label: 'Shippers' },
-  { to: '/operators', label: 'Operators' },
+  { to: '/operators', label: 'Operators', countKey: 'operators' },
   { to: '/network-points', label: 'Network Points' },
 ];
 
 export function AppShell() {
+  const operatorCountQuery = useOperatorCountQuery();
+  const counts: Record<'operators', number | undefined> = {
+    operators: operatorCountQuery.data,
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-page text-ink">
       <header className="w-full bg-navy-dark text-white">
@@ -52,23 +59,30 @@ export function AppShell() {
 
       <nav aria-label="Primary" className="w-full bg-navy text-ice">
         <div className="mx-auto flex w-full max-w-[1440px] items-center gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8">
-          {NAV_ITEMS.map(({ to, label, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                [
-                  'shrink-0 border-b-2 px-3.5 py-2.5 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ice',
-                  isActive
-                    ? 'border-ice bg-white/10 font-medium text-white'
-                    : 'border-transparent text-ice/80 hover:bg-white/5 hover:text-white',
-                ].join(' ')
-              }
-            >
-              {label}
-            </NavLink>
-          ))}
+          {NAV_ITEMS.map(({ to, label, end, countKey }) => {
+            const count = countKey ? counts[countKey] : undefined;
+
+            return (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  [
+                    'inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ice',
+                    isActive
+                      ? 'border-ice bg-white/10 font-medium text-white'
+                      : 'border-transparent text-ice/80 hover:bg-white/5 hover:text-white',
+                  ].join(' ')
+                }
+              >
+                <span>{label}</span>
+                {count !== undefined ? (
+                  <span className="font-mono text-xs text-ice/75">({count})</span>
+                ) : null}
+              </NavLink>
+            );
+          })}
         </div>
       </nav>
 
