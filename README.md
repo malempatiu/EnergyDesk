@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-EnergyDesk is a Java backend for modeling capacity auctions in a gas transportation market. Operators manage network points and create auctions, shippers submit bids, and the system tracks auction and bid state through a REST API.
+EnergyDesk is a full-stack application for modeling capacity auctions in a gas transportation market. The Spring Boot API manages operators, shippers, network points, auctions, and bids. The React client provides an operational workspace for these domains.
 
 Network points represent ENTRY or EXIT locations. An auction has a bidding period, a separate capacity booking period, and a fixed amount of available capacity. The bidding period determines when bids may be submitted. Auction allocation and physical gas flow are not implemented.
 
@@ -18,6 +18,11 @@ flowchart LR
     subgraph People["API clients"]
         Operator["Operators"]
         Shipper["Shippers"]
+        Browser["Browser"]
+    end
+
+    subgraph Client["React client · Vite"]
+        UI["Operational workspace UI"]
     end
 
     subgraph App["EnergyDesk · Spring Boot"]
@@ -42,6 +47,8 @@ flowchart LR
 
     Operator --> API
     Shipper --> API
+    Browser --> UI
+    UI -->|"REST /api/v1"| API
     API --> Auction
     API --> Bid
     API --> NetworkPoint
@@ -91,6 +98,11 @@ flowchart LR
 | Springdoc OpenAPI 3.3.0 | Swagger UI and generated API documentation |
 | JUnit Jupiter / Spring Test | Integration tests |
 | Testcontainers | PostgreSQL-backed integration testing |
+| React 19 / TypeScript 6 | Browser application |
+| Vite 8 | Frontend development and production builds |
+| TanStack Query / React Hook Form / Zod | API state, forms, and validation |
+| Tailwind CSS 4 | Client styling |
+| Vitest / Testing Library / MSW | Frontend unit and integration tests |
 
 Hibernate uses `spring.jpa.hibernate.ddl-auto=update`.
 
@@ -101,6 +113,7 @@ Hibernate uses `spring.jpa.hibernate.ddl-auto=update`.
 - Java 21
 - Docker and Docker Compose
 - Maven Wrapper or a local Maven installation
+- Node.js 22.13+ or 24+ and npm
 
 ### Configure the environment
 
@@ -144,6 +157,25 @@ export DB_PASSWORD='<database-password>'
 
 On Windows, set the same `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` variables before running `mvnw.cmd spring-boot:run`.
 
+### Start the frontend
+
+In a second terminal, from `client/`:
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Open http://localhost:5173. The Vite development server proxies `/api` requests to the backend at `http://localhost:8080`.
+
+To build or preview the production client:
+
+```bash
+npm run build
+npm run preview
+```
+
 ## API Documentation
 
 When the application is running locally:
@@ -161,7 +193,7 @@ The API uses versioned paths under `/api/v1/`:
 
 ## Testing
 
-Run the test suite from `server/`:
+Run the backend test suite from `server/`:
 
 ```bash
 ./mvnw test
@@ -171,9 +203,19 @@ Tests use Spring integration-test infrastructure and Testcontainers (Docker must
 
 Important scenarios include auction creation and lifecycle transitions, bid validation and ownership checks, database persistence and constraints, and concurrent bid updates that verify JPA optimistic locking prevents lost updates.
 
+Run frontend checks and tests from `client/`:
+
+```bash
+npm run check:quick
+npm test
+npm run build
+```
+
+`check:quick` runs Prettier validation, ESLint, and TypeScript checking.
+
 ## Current Scope and Limitations
 
 - Auction allocation and allocation results are not implemented.
 - Authentication and authorization are not implemented (bid updates currently receive `shipperId` as a request parameter).
 - Physical gas nominations and flow processing are not implemented.
-- There is no frontend application.
+- The React client currently implements the operator registration and listing workflow; auction, bid, shipper, and network-point pages are placeholders.
