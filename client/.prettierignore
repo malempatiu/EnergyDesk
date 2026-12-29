@@ -1,6 +1,7 @@
 dist
 package-lock.json
 .claude
+.agents
 .mcp.json
 .playwright-mcp
 context

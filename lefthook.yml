@@ -1,0 +1,22 @@
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      root: client/
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: lint
+            root: client/
+            glob: '*.{ts,tsx}'
+            run: npm run lint
+          - name: types
+            root: client/
+            glob: '*.{ts,tsx,json}'
+            run: npm run typecheck
+          - name: gitleaks
+            run: gitleaks git --pre-commit --staged --redact --no-banner

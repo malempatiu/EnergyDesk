@@ -2,18 +2,24 @@
 
 @theme {
   --font-sans: 'Roboto', ui-sans-serif, system-ui, sans-serif;
-  --color-page: #f9f9f9;
+  --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-brand: #004fb9;
+  --color-brand-hover: #0051cc;
+  --color-navy: #12265e;
+  --color-navy-dark: #0e1039;
+  --color-ice: #d0dff6;
+  --color-slate-blue: #99a9c2;
+  --color-cool-slate: #69778b;
+  --color-neutral-grey: #676f7a;
+  --color-line: #b6c3d6;
+
+  --color-page: #f8fafc;
   --color-ink: #0e1039;
 }
 
 @layer base {
   body {
-    @apply bg-page font-sans text-ink;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    body {
-      @apply bg-ink text-white;
-    }
+    @apply bg-page font-sans text-ink antialiased;
   }
 }
