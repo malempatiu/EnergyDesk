@@ -17,7 +17,7 @@ services:
         condition: service_healthy
 
   postgres:
-    image: postgres:15
+    image: postgres:17
     environment:
       POSTGRES_DB: energydesk
       POSTGRES_USER: ${DB_USERNAME}
@@ -29,6 +29,19 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  client:
+    build:
+      context: ../client
+    ports:
+      - "5173:5173"
+    volumes:
+      - ../client:/app
+      - /app/node_modules
+    environment:
+      VITE_API_TARGET: http://app:8080
+    depends_on:
+      - app
 
 volumes:
   postgres_data:
