@@ -5,7 +5,7 @@ import { setupServer } from 'msw/node';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { appRoutes } from '../../router';
-import type { OperatorCreateRequestDto, OperatorDto } from './types';
+import type { OperatorCreateRequestDto, OperatorDto } from '../../features/operators/types';
 
 const API_OPERATORS = 'http://localhost:8080/api/v1/operators';
 

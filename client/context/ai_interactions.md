@@ -1,6 +1,6 @@
 # AI Interaction Guidelines
 
-These guidelines define how the developer and AI coding agent collaborate on the EnergyDesk frontend. They complement (and do not replace) `intent.md`, `tech_stack.md`, `brand.md` and `current_feature.md`.
+These guidelines define how the developer and AI coding agent collaborate on the EnergyDesk frontend. They complement (and do not replace) `intent.md`, `tech_stack.md`, `standards.md`, `brand.md` and `current_feature.md`.
 
 ## Communication
 
@@ -17,7 +17,7 @@ These guidelines define how the developer and AI coding agent collaborate on the
 Use this workflow for every feature or fix:
 
 1. **Document** — Read `current_feature.md`. Ensure its feature name, goals, and acceptance criteria describe the requested work. Update the file before implementation; preserve its existing history. If the active feature is unclear or the file describes different work, ask before replacing it.
-2. **Inspect** — Read `AGENTS.md`, `intent.md`, and the relevant sections of `tech_stack.md`. Inspect the repository, `package.json`, current Git branch, and working-tree changes before editing. Preserve existing project conventions and unrelated user changes.
+2. **Inspect** — Read `AGENTS.md`, `intent.md`, and the relevant sections of `tech_stack.md` and `standards.md`. Inspect the repository, `package.json`, current Git branch, and working-tree changes before editing. Preserve existing project conventions and unrelated user changes.
 3. **Branch** — Create a separate branch for the feature or fix. Use the naming rules below. Do not switch branches or overwrite uncommitted work without permission.
 4. **Plan** — Give a brief implementation plan for work involving multiple files or meaningful behavior changes. Keep the plan aligned with the active feature goals.
 5. **Implement** — Make the smallest coherent change. Use the documented EnergyDesk API, existing React/TanStack Query patterns, shared components, and coding standards. Do not silently expand scope.
