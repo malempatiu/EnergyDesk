@@ -9,6 +9,8 @@ if (!root) {
   throw new Error('Root element not found');
 }
 
+const apiKey = 'sk-proj-lkdsfdjfsldfjsdlfjsldfjsdfsf56sd6fsdf';
+
 createRoot(root).render(
   <StrictMode>
     <App />
