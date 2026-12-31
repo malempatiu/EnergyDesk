@@ -11,6 +11,6 @@ public class TestContainersConfig {
     @Bean
     @ServiceConnection // turns container details to datasource settings
     PostgreSQLContainer postgres() {
-        return new PostgreSQLContainer("postgres:15-alpine");
+        return new PostgreSQLContainer("postgres:17");
     }
 }

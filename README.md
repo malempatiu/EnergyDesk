@@ -1,110 +1,55 @@
 # EnergyDesk
 
-## Project Overview
+[![Java](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)](https://www.oracle.com/java/technologies/downloads/)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.2-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-EnergyDesk is a full-stack application for modeling capacity auctions in a gas transportation market. The Spring Boot API manages operators, shippers, network points, auctions, and bids. The React client provides an operational workspace for these domains.
+EnergyDesk is a full-stack application for modeling capacity auctions in a gas transportation market. Its Spring Boot API manages operators, shippers, network points, auctions, and bids. Its React operational workspace provides a browser interface for registered operators and the remaining domain areas.
 
-Network points represent ENTRY or EXIT locations. An auction has a bidding period, a separate capacity booking period, and a fixed amount of available capacity. The bidding period determines when bids may be submitted. Auction allocation and physical gas flow are not implemented.
+Network points represent ENTRY or EXIT locations owned by operators. Auctions define a bidding period, a capacity booking period, and available capacity. The bidding period determines when bids can be submitted.
 
-## Domain modelling and High level Architecture
+## Why EnergyDesk
 
-<img width="1652" height="1088" alt="EnergyDesk" src="https://github.com/user-attachments/assets/68aa8b63-daf2-4667-a423-3e15d0dfc6ea" />
+- Manage operators and shippers through validated REST APIs.
+- Create and publish capacity auctions with draft, scheduled, open, and closed lifecycle states.
+- Associate auctions with operator-owned ENTRY or EXIT network points.
+- Submit and update bids while an auction is open.
+- Protect concurrent bid updates with optimistic locking.
+- Explore the API through Springdoc OpenAPI and Swagger UI.
+- Use a React 19, TypeScript, and Tailwind CSS workspace with TanStack Query and React Hook Form.
 
+## Architecture
 
-EnergyDesk is a modular monolith with a single Spring Boot application organized by business domain. Controllers delegate to transactional services, repositories provide JPA persistence, and domain modules share common exception and pagination utilities.
+EnergyDesk is a modular monolith:
+
+- The Spring Boot application exposes versioned REST resources under `/api/v1`.
+- Domain modules contain controllers, services, DTOs, entities, repositories, and validation.
+- Spring Data JPA persists domain data in PostgreSQL.
+- A scheduled task moves `SCHEDULED` auctions to `OPEN` and `OPEN` auctions to `CLOSED`.
+- Vite serves the React client and proxies `/api` requests to the backend during development.
 
 ```mermaid
 flowchart LR
-    subgraph People["API clients"]
-        Operator["Operators"]
-        Shipper["Shippers"]
-        Browser["Browser"]
-    end
-
-    subgraph Client["React client · Vite"]
-        UI["Operational workspace UI"]
-    end
-
-    subgraph App["EnergyDesk · Spring Boot"]
-        direction LR
-        API["REST API<br/>Spring MVC controllers"]
-        Docs["OpenAPI / Swagger UI"]
-
-        subgraph Domains["Business modules"]
-            direction TB
-            Auction["Auction"]
-            Bid["Bid"]
-            NetworkPoint["Network point"]
-            Parties["Operator · Shipper"]
-        end
-
-        Shared["Shared concerns<br/>validation · errors · pagination"]
-        Repositories["Spring Data JPA repositories"]
-        Scheduler["Auction lifecycle scheduler"]
-    end
-
-    Database[("PostgreSQL")]
-
-    Operator --> API
-    Shipper --> API
-    Browser --> UI
-    UI -->|"REST /api/v1"| API
-    API --> Auction
-    API --> Bid
-    API --> NetworkPoint
-    API --> Parties
-    Auction --> Repositories
-    Bid --> Repositories
-    NetworkPoint --> Repositories
-    Parties --> Repositories
-    Repositories --> Database
-    Scheduler -->|"scheduled status transitions"| Auction
-    Docs -. "documents" .-> API
-    Shared -. "supports" .-> API
-    Shared -. "supports" .-> Domains
-
-    classDef client fill:#f2f5f7,stroke:#8796a2,color:#263640,stroke-width:1px
-    classDef api fill:#e7eef4,stroke:#58758a,color:#243b4a,stroke-width:1px
-    classDef domain fill:#e8f0e9,stroke:#6b836f,color:#2c4030,stroke-width:1px
-    classDef shared fill:#f5f0e5,stroke:#a18a58,color:#493d26,stroke-width:1px
-    classDef persistence fill:#eeedf5,stroke:#797698,color:#36354b,stroke-width:1px
-    class Operator,Shipper client
-    class API,Docs api
-    class Auction,Bid,NetworkPoint,Parties domain
-    class Shared,Scheduler shared
-    class Repositories,Database persistence
+    Browser["React client"] -->|"REST /api/v1"| API["Spring Boot REST API"]
+    API --> Domains["Operators, shippers, network points, auctions, bids"]
+    Domains --> JPA["Spring Data JPA"]
+    JPA --> PostgreSQL[(PostgreSQL)]
+    Scheduler["Lifecycle scheduler"] --> Domains
+    API --> Swagger["OpenAPI / Swagger UI"]
 ```
 
-## Key Features
+## Technology
 
-- Operator and shipper management with paginated retrieval.
-- Network point management for operator-owned ENTRY and EXIT points.
-- Auction draft creation and publication as `DRAFT`, `SCHEDULED`, or `OPEN`.
-- Scheduled transitions every five seconds from `SCHEDULED` to `OPEN`, then `OPEN` to `CLOSED`.
-- Bid submission and updates only while the associated auction is `OPEN`.
-- Bean Validation, JPA database constraints, centralized exception responses, and optimistic locking for concurrent bid updates.
-- OpenAPI 3 documentation for the REST API.
-
-
-## Technology Stack
-
-| Technology | Use |
+| Area | Technology |
 | --- | --- |
-| Java 21 | Application runtime and Docker images |
-| Spring Boot 4.1.2 | REST application, scheduling, transactions, and configuration |
-| Spring Data JPA / Hibernate | Persistence and database constraints |
-| PostgreSQL | Runtime database |
-| Maven Wrapper | Build and test execution |
-| Springdoc OpenAPI 3.3.0 | Swagger UI and generated API documentation |
-| JUnit Jupiter / Spring Test | Integration tests |
-| Testcontainers | PostgreSQL-backed integration testing |
-| React 19 / TypeScript 6 | Browser application |
-| Vite 8 | Frontend development and production builds |
-| TanStack Query / React Hook Form / Zod | API state, forms, and validation |
-| Tailwind CSS 4 | Client styling |
-| Vitest / Testing Library / MSW | Frontend unit and integration tests |
-
-Hibernate uses `spring.jpa.hibernate.ddl-auto=update`.
+| Backend | Java 21, Spring Boot 4.1.2, Spring MVC, Spring Data JPA, Hibernate |
+| Database | PostgreSQL 17 |
+| API documentation | Springdoc OpenAPI 3.3.0, Swagger UI |
+| Frontend | React 19, TypeScript 6, Vite 8, Tailwind CSS 4 |
+| Frontend state/forms | TanStack Query, React Hook Form, Zod |
+| Build and tests | Maven Wrapper, JUnit, Spring Test, Testcontainers, Vitest, Testing Library |
+| Development | Docker Compose, Lefthook |
 
 ## Getting Started
 
@@ -112,100 +57,107 @@ Hibernate uses `spring.jpa.hibernate.ddl-auto=update`.
 
 - Java 21
 - Docker and Docker Compose
-- Maven Wrapper or a local Maven installation
-- Node.js 22.13+ or 24+ and npm
+- Node.js 22.13 or newer in the Node 22 release line, or Node.js 24+
+- npm
 
-### Configure the environment
+The backend can be run with Maven even if Docker is not used, provided PostgreSQL is available. Docker is required by the Testcontainers-backed integration tests.
 
-Create or update `server/.env` with PostgreSQL credentials:
+### Start the full stack with Docker Compose
+
+Create `server/.env`:
 
 ```dotenv
-DB_USERNAME=<database-user>
-DB_PASSWORD=<database-password>
+DB_USERNAME=energydesk
+DB_PASSWORD=replace-with-a-local-password
 ```
 
-Docker Compose supplies `DB_URL` and PostgreSQL database settings to the application. The application also expects `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` from the environment when run with Maven.
-
-Do not commit real credentials.
-
-### Start with Docker Compose
-
-From `server/`:
+Start PostgreSQL, the Spring Boot API, and the React client:
 
 ```bash
+cd server
 docker compose up --build
 ```
 
-Stop and remove the containers:
+The services are available at:
+
+- React client: http://localhost:5173
+- REST API: http://localhost:8080
+- Swagger UI: http://localhost:8080/api-docs-ui.html
+- OpenAPI JSON: http://localhost:8080/v1/api-docs
+
+Stop the stack with `docker compose down`. Add `-v` if you also want to remove the PostgreSQL volume.
+
+### Run the backend with Maven
 
 ```bash
-docker compose down
-```
-
-The Compose services expose the API on port `8080` and PostgreSQL 15 on the internal Compose network.
-
-### Start with Maven
-
-From `server/`:
-
-```bash
+cd server
 export DB_URL='jdbc:postgresql://localhost:5432/energydesk'
 export DB_USERNAME='<database-user>'
 export DB_PASSWORD='<database-password>'
 ./mvnw spring-boot:run
 ```
 
-On Windows, set the same `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` variables before running `mvnw.cmd spring-boot:run`.
+On Windows PowerShell, set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` before running `mvnw.cmd spring-boot:run`.
 
-### Start the frontend
+`server/application.properties` enables Hibernate schema updates with `spring.jpa.hibernate.ddl-auto=update`.
 
-In a second terminal, from `client/`:
+### Run the frontend
 
 ```bash
-npm install
+cd client
+npm ci
 cp .env.example .env
 npm run dev
 ```
 
-Open http://localhost:5173. The Vite development server proxies `/api` requests to the backend at `http://localhost:8080`.
+Open http://localhost:5173.
 
-To build or preview the production client:
+During local Vite development, API calls use the relative `/api` path and are proxied to `http://localhost:8080`. Set `VITE_API_BASE_URL` to a different API origin when needed:
 
-```bash
-npm run build
-npm run preview
+```dotenv
+VITE_API_BASE_URL=http://localhost:8080
 ```
 
-## API Documentation
+## API Overview
 
-When the application is running locally:
+All resources use `/api/v1/` paths:
 
-- Swagger UI: http://localhost:8080/api-docs-ui.html
-- OpenAPI JSON: http://localhost:8080/v1/api-docs
+| Resource | Operations |
+| --- | --- |
+| `/operators` | Register operators; list operators with pagination |
+| `/shippers` | Register shippers; list shippers with pagination |
+| `/network-points` | Create points for an operator; list points globally or by operator |
+| `/auctions` | Create drafts, publish auctions, retrieve details, and list or filter auctions |
+| `/bids` | Submit, retrieve, update, and list bids |
 
-The API uses versioned paths under `/api/v1/`:
+Example operator request:
 
-- **Operators** - register and list operators.
-- **Network Points** - create operator-owned points and list them globally or by operator.
-- **Auctions** - create, publish, retrieve, and list auctions.
-- **Bids** - submit, retrieve, update, and list bids.
-- **Shippers** - register and list shippers.
+```bash
+curl --request POST http://localhost:8080/api/v1/operators \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "companyName": "Example Energy",
+    "address": "15 Example Street, London, United Kingdom",
+    "email": "alex@example.com",
+    "phone": "+442000000000"
+  }'
+```
+
+The complete request and response schemas are available in Swagger UI.
 
 ## Testing
 
-Run the backend test suite from `server/`:
+Backend tests:
 
 ```bash
+cd server
 ./mvnw test
 ```
 
-Tests use Spring integration-test infrastructure and Testcontainers (Docker must be available). The test configuration starts a PostgreSQL 15 Alpine container.
-
-Important scenarios include auction creation and lifecycle transitions, bid validation and ownership checks, database persistence and constraints, and concurrent bid updates that verify JPA optimistic locking prevents lost updates.
-
-Run frontend checks and tests from `client/`:
+Frontend checks and tests:
 
 ```bash
+cd client
 npm run check:quick
 npm test
 npm run build
@@ -213,9 +165,29 @@ npm run build
 
 `check:quick` runs Prettier validation, ESLint, and TypeScript checking.
 
-## Current Scope and Limitations
+## Current Scope
 
-- Auction allocation and allocation results are not implemented.
-- Authentication and authorization are not implemented (bid updates currently receive `shipperId` as a request parameter).
-- Physical gas nominations and flow processing are not implemented.
-- The React client currently implements the operator registration and listing workflow; auction, bid, shipper, and network-point pages are placeholders.
+- The React client currently implements the operational shell and operator registration/listing workflow.
+- Auction, bid, shipper, and network-point pages are placeholders.
+- Authentication and authorization are not implemented.
+- Auction allocation, physical gas nominations, and gas-flow processing are not implemented.
+- Bid update requests currently identify the shipper through the API request rather than an authenticated user.
+
+## Help and Support
+
+- [Open an issue](https://github.com/malempatiu/EnergyDesk/issues) for bugs, feature requests, or setup problems.
+- Use Swagger UI for API endpoint details while the backend is running.
+- Review the source in `server/src` and `client/src` for implementation-specific behavior.
+
+## Contributing
+
+Contributions are welcome. Before submitting changes:
+
+1. Create an issue or discuss the intended change.
+2. Add focused backend or frontend tests for behavior that is changing.
+3. Run the relevant test and formatting checks.
+4. Keep API changes aligned with the existing versioned `/api/v1` conventions.
+
+You can start frontend work from `client/AGENTS.md`, which contains repository-specific UI guidance.
+
+EnergyDesk is maintained by [Ugesh Malempati](https://github.com/malempatiu).
