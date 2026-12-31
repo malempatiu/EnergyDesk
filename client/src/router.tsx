@@ -1,7 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { AppShell } from './components/layout/AppShell';
-import { PlaceholderPage } from './components/layout/PlaceholderPage';
-import { OperatorsPage } from './features/operators/pages/OperatorsPage';
+import { OperatorsPage } from './pages/operators/OperatorsPage';
+import { PlaceholderPage } from './pages/placeholder/PlaceholderPage';
 
 export const appRoutes: RouteObject[] = [
   {

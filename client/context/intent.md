@@ -298,7 +298,7 @@ The first usable release is complete when:
 7. Forms validate documented constraints and handle backend validation and conflict responses.
 8. Server pagination is respected, including zero-based page numbering and server metadata.
 9. The UI does not claim to support undocumented API functionality.
-10. The application is responsive, keyboard accessible, type-safe, tested, and documented according to `tech_stack.md`.
+10. The application is responsive, keyboard accessible, type-safe, tested, and documented according to `tech_stack.md` and `standards.md`.
 
 ## 10. Delivery approach
 

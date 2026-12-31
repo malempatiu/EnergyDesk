@@ -1,8 +1,8 @@
 import { useSearchParams } from 'react-router';
-import { ParticipantDirectoryHeader } from '../../../components/layout/ParticipantDirectoryHeader';
-import { OperatorRegistrationForm } from '../components/OperatorRegistrationForm';
-import { OperatorsTableCard } from '../components/OperatorsTableCard';
-import { OPERATORS_PAGE_SIZE, useOperatorsQuery } from '../queries';
+import { ParticipantDirectoryHeader } from '../../components/layout/ParticipantDirectoryHeader';
+import { OperatorRegistrationForm } from '../../features/operators/components/OperatorRegistrationForm';
+import { OperatorsTableCard } from '../../features/operators/components/OperatorsTableCard';
+import { OPERATORS_PAGE_SIZE, useOperatorsQuery } from '../../features/operators/queries';
 
 function parsePageParam(rawPage: string | null): number {
   if (!rawPage) return 0;
