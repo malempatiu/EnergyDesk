@@ -14,6 +14,7 @@ import com.server.energydesk.common.helpers.PaginationHelper;
 import com.server.energydesk.shipper.entity.Shipper;
 import com.server.energydesk.shipper.repo.ShipperRepository;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ import java.util.UUID;
 
 @Service
 @AllArgsConstructor
+@Slf4j
 public class BidServiceImpl implements BidService {
     private final BidRepository bidRepo;
     private final AuctionRepository auctionRepo;
@@ -55,6 +57,12 @@ public class BidServiceImpl implements BidService {
                 .build();
 
         var result = this.bidRepo.save(bid);
+        log.info(
+                "Bid created: bidId={}, auctionId={}, shipperId={}",
+                result.getId(),
+                auction.getId(),
+                shipper.getId()
+        );
         return BidSummaryDto.from(result);
     }
 
@@ -96,6 +104,12 @@ public class BidServiceImpl implements BidService {
         bid.setRequiredCapacity(dto.requestedCapacity());
         bid.setBidPrice(dto.bidPrice());
 
+        log.info(
+                "Bid updated: bidId={}, auctionId={}, shipperId={}",
+                bid.getId(),
+                auction.getId(),
+                shipperId
+        );
         return BidSummaryDto.from(bid);
     }
 

@@ -11,6 +11,8 @@ import com.server.energydesk.networkpoint.repo.NetworkPointRepository;
 import com.server.energydesk.networkpoint.service.NetworkPointService;
 import com.server.energydesk.operator.entity.Operator;
 import com.server.energydesk.operator.repo.OperatorRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +20,8 @@ import java.util.UUID;
 
 @Service
 public class NetworkPointServiceImpl implements NetworkPointService {
+    private static final Logger log = LoggerFactory.getLogger(NetworkPointServiceImpl.class);
+
     private final NetworkPointRepository networkPointRepo;
     private final OperatorRepository operatorRepo;
 
@@ -40,6 +44,7 @@ public class NetworkPointServiceImpl implements NetworkPointService {
                 .operator(operator)
                 .build();
         var result = this.networkPointRepo.save(networkPoint);
+        log.info("Network point created: networkPointId={}, operatorId={}", result.getId(), operatorId);
         return NetworkPointDto.from(result);
     }
 

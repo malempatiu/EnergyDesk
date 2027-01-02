@@ -13,6 +13,8 @@ import com.server.energydesk.common.exception.ResourceConflictException;
 import com.server.energydesk.common.exception.ResourceNotFoundException;
 import com.server.energydesk.common.helpers.PaginationHelper;
 import com.server.energydesk.networkpoint.repo.NetworkPointRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +23,8 @@ import java.util.UUID;
 
 @Service
 public class AuctionServiceImpl implements AuctionService {
+    private static final Logger log = LoggerFactory.getLogger(AuctionServiceImpl.class);
+
     private final AuctionRepository auctionRepo;
     private final NetworkPointRepository networkPointRepo;
 
@@ -56,6 +60,7 @@ public class AuctionServiceImpl implements AuctionService {
                         .build()
         );
 
+        log.info("Auction created: auctionId={}, networkPointId={}", auction.getId(), networkPoint.getId());
         return AuctionSummaryDto.from(auction);
     }
 
@@ -97,6 +102,11 @@ public class AuctionServiceImpl implements AuctionService {
                 auction.getOpeningTime().isAfter(now) ? AuctionStatus.SCHEDULED : AuctionStatus.OPEN
         );
         auction.setUpdatedAt(now);
+        log.info(
+                "Auction published: auctionId={}, operatorId={}",
+                auction.getId(),
+                auction.getNetworkPoint().getOperator().getId()
+        );
         return AuctionPublishDto.from(auction);
     }
 
